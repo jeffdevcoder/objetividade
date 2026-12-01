@@ -13,11 +13,10 @@ export function deadlineLabel(iso) {
 
 export const sortGoals = list => [...list].sort((a, b) => {
     if (!a.achievedOn !== !b.achievedOn) return a.achievedOn ? 1 : -1
+    if (a.position !== b.position) return a.position - b.position
     if (!a.achievedOn) return a.deadline.localeCompare(b.deadline) || b.id - a.id
     return b.achievedOn.localeCompare(a.achievedOn) || b.id - a.id
 })
-
-export const MAX_STEPS = 20
 
 export const progress = steps =>
     steps.length ? Math.round((steps.filter(s => s.done).length / steps.length) * 100) : 0

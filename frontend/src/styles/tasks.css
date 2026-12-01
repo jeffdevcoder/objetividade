@@ -724,14 +724,15 @@ html[data-theme="dark"] .task-overlay .task-noend input[type="checkbox"]:checked
     flex-direction: column;
     gap: 0.5rem;
 }
-.task-sub { display: flex; align-items: center; gap: 0.6rem; font-size: 0.85rem; }
-.task-sub .task-check { width: 1rem; height: 1rem; }
+.task-sub { display: flex; align-items: flex-start; gap: 0.6rem; font-size: 0.85rem; line-height: 1.4; }
+.task-sub > span { flex: 1; min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.task-sub .task-check { width: 1rem; height: 1rem; flex-shrink: 0; margin-top: 0.1rem; }
 .task-sub.is-done span { text-decoration: line-through; opacity: 0.5; }
 
 .task-subs-edit { display: flex; flex-direction: column; gap: 0.5rem; }
 .task-sub-row {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
     gap: 0.5rem;
     font-size: 0.85rem;
@@ -842,7 +843,11 @@ html[data-theme="dark"] .task-overlay .task-noend input[type="checkbox"]:checked
     background: transparent;
     color: inherit;
     font: inherit;
+    line-height: 1.4;
     outline: none;
+    resize: none;
+    overflow: hidden;
+    overflow-wrap: anywhere;
     transition: border-color 0.15s ease;
 }
 .task-modal .task-sub-input,
@@ -1162,3 +1167,7 @@ img.user-avatar { object-fit: cover; background: none; }
     cursor: pointer;
 }
 .filter-emoji { flex-shrink: 0; width: 18px; font-size: 15px; line-height: 1; text-align: center; }
+
+.task-sub-row .task-check { margin-top: 0.25rem; }
+.task-sub-row .task-sub-grip,
+.task-sub-row .task-sub-del { margin-top: -0.15rem; }

@@ -3,6 +3,8 @@ import { api } from '../../api'
 import { daysUntil } from '../../notes'
 import { deadlineLabel, formatDate, progress, sortGoals } from '../../goals'
 import GoalModal from './GoalModal'
+import DragGrip from '../DragGrip'
+import useDragReorder from '../../useDragReorder'
 import EmojiPicker from '../EmojiPicker'
 import { GOAL_EMOJI_GROUPS, GOAL_EMOJI_PLACEHOLDER } from '../../emojis'
 import { playCheck } from '../../sound'
@@ -19,6 +21,13 @@ export default function GoalsPanel() {
     const closeModal = useCallback(() => setModal(m => ({ ...m, open: false })), [])
     const [emojiFor, setEmojiFor] = useState(null)
     const closeEmoji = useCallback(() => setEmojiFor(null), [])
+
+    const { listRef, dragId, startDrag } = useDragReorder(
+        goals,
+        setGoals,
+        ids => api('/goals/reorder', { method: 'PUT', body: { ids } }).catch(err => setError(err.message)),
+        (a, b) => !a.achievedOn === !b.achievedOn
+    )
 
     useEffect(() => {
         let ignore = false
@@ -107,13 +116,19 @@ export default function GoalsPanel() {
             {error && <p className="task-error">{error}</p>}
 
             {goals.length > 0 ? (
-                <ul className="task-list note-list goal-list">
+                <ul className="task-list note-list goal-list" ref={listRef}>
                     {goals.map(goal => {
                         const achieved = Boolean(goal.achievedOn)
                         const days = daysUntil(goal.deadline)
                         const state = achieved ? 'is-done' : days < 0 ? 'is-late' : ''
                         return (
-                            <li key={goal.id} className={`task-item note-item goal-item ${state}`}>
+                            <li
+                                key={goal.id}
+                                data-drag-id={goal.id}
+                                className={`task-item note-item goal-item ${state} ${dragId === goal.id ? 'is-dragging' : ''}`}
+                            >
+                                <DragGrip onPointerDown={e => startDrag(e, goal.id)} />
+
                                 <input
                                     className="task-check"
                                     type="checkbox"

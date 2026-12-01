@@ -19,6 +19,7 @@ public class GoalService {
 
     private static final Comparator<Goal> ORDER = Comparator
             .comparing((Goal g) -> g.getAchievedOn() != null)
+            .thenComparingInt(Goal::getPosition)
             .thenComparing(g -> g.getAchievedOn() == null ? g.getDeadline() : LocalDate.MAX)
             .thenComparing(Goal::getAchievedOn, Comparator.nullsFirst(Comparator.reverseOrder()))
             .thenComparing(Goal::getCreatedAt, Comparator.reverseOrder());
@@ -74,6 +75,15 @@ public class GoalService {
     @Transactional
     public void setEmoji(String email, Long id, String emoji) {
         find(email, id).setEmoji(blankToNull(emoji));
+    }
+
+    @Transactional
+    public void reorder(String email, List<Long> ids) {
+        if (ids == null) return;
+        int pos = 1;
+        for (Long id : ids) {
+            find(email, id).setPosition(pos++);
+        }
     }
 
     @Transactional

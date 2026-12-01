@@ -21,4 +21,4 @@ public record CreateTaskRequest(
         boolean urgent,
         Set<DayOfWeek> weekdays,
         LocalTime time,
-        @Size(max = 10, message = "Máximo de 10 subtarefas") List<@Valid SubtaskInput> subtasks) {}
+        @Size(max = 20, message = "Máximo de 20 subtarefas") List<@Valid SubtaskInput> subtasks) {}

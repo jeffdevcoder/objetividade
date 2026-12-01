@@ -1,5 +1,6 @@
 package com.meuapp.objetividade.goal;
 
+import com.meuapp.objetividade.task.ReorderRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -26,6 +27,12 @@ public class GoalController {
     @PostMapping
     public ResponseEntity<GoalView> create(@Valid @RequestBody GoalRequest body, Principal principal) {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.create(principal.getName(), body));
+    }
+
+    @PutMapping("/reorder")
+    public ResponseEntity<Void> reorder(@RequestBody ReorderRequest body, Principal principal) {
+        service.reorder(principal.getName(), body.ids());
+        return ResponseEntity.noContent().build();
     }
 
     @PutMapping("/{id}")

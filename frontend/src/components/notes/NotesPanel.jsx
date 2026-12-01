@@ -4,9 +4,12 @@ import { NOTE_EMOJI_GROUPS, NOTE_EMOJI_PLACEHOLDER } from '../../emojis'
 import { countdown, daysUntil, formatDate } from '../../notes'
 import EmojiPicker from '../EmojiPicker'
 import NoteModal from './NoteModal'
+import DragGrip from '../DragGrip'
+import useDragReorder from '../../useDragReorder'
 import '../../styles/notes.css'
 
 const sortNotes = list => [...list].sort((a, b) => {
+    if (a.position !== b.position) return a.position - b.position
     if (a.date && b.date) return a.date.localeCompare(b.date) || b.id - a.id
     if (a.date) return -1
     if (b.date) return 1
@@ -21,6 +24,9 @@ export default function NotesPanel() {
     const [emojiFor, setEmojiFor] = useState(null)
     const closeModal = useCallback(() => setModal(m => ({ ...m, open: false })), [])
     const closeEmoji = useCallback(() => setEmojiFor(null), [])
+
+    const { listRef, dragId, startDrag } = useDragReorder(notes, setNotes, ids =>
+        api('/notes/reorder', { method: 'PUT', body: { ids } }).catch(err => setError(err.message)))
 
     useEffect(() => {
         let ignore = false
@@ -76,12 +82,18 @@ export default function NotesPanel() {
             {error && <p className="task-error">{error}</p>}
 
             {notes.length > 0 ? (
-                <ul className="task-list note-list">
+                <ul className="task-list note-list" ref={listRef}>
                     {notes.map(note => {
                         const days = note.date ? daysUntil(note.date) : null
                         const state = days === null ? '' : days < 0 ? 'is-past' : days <= 3 ? 'is-soon' : ''
                         return (
-                            <li key={note.id} className={`task-item note-item ${state}`}>
+                            <li
+                                key={note.id}
+                                data-drag-id={note.id}
+                                className={`task-item note-item ${state} ${dragId === note.id ? 'is-dragging' : ''}`}
+                            >
+                                <DragGrip onPointerDown={e => startDrag(e, note.id)} />
+
                                 <div className="task-emoji-anchor">
                                     <button
                                         type="button"

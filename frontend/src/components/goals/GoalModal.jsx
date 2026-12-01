@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { api } from '../../api'
-import { MAX_STEPS, deadlineLabel, progress } from '../../goals'
+import { deadlineLabel, progress } from '../../goals'
+import { MAX_SUBTOPICS } from '../../subtopics'
+import SubtopicInput from '../SubtopicInput'
 import DateField from '../DateField'
 import EmojiPicker from '../EmojiPicker'
 import { GOAL_EMOJI_GROUPS, GOAL_EMOJI_PLACEHOLDER } from '../../emojis'
@@ -80,7 +82,7 @@ export default function GoalModal({ open, goal, onClose, onSaved, onDeleted }) {
     }, [dragKey])
 
     function addStep() {
-        if (steps.length >= MAX_STEPS) return
+        if (steps.length >= MAX_SUBTOPICS) return
         const text = newStep.trim()
         if (!text) return
         setSteps(list => [...list, { key: `n${stepKey.current++}`, id: null, title: text, done: false }])
@@ -192,10 +194,10 @@ export default function GoalModal({ open, goal, onClose, onSaved, onDeleted }) {
 
                     <div className="task-subs-edit">
                         <span className="form-label">
-                            Subtópicos ({steps.length}/{MAX_STEPS})
+                            Subtópicos ({steps.length}/{MAX_SUBTOPICS})
                             {steps.length > 0 && ` · ${progress(steps)}% concluído`}
                         </span>
-                        {steps.length < MAX_STEPS && (
+                        {steps.length < MAX_SUBTOPICS && (
                             <input
                                 className="form-input input-soft"
                                 placeholder="Adicionar subtópico"
@@ -249,12 +251,10 @@ export default function GoalModal({ open, goal, onClose, onSaved, onDeleted }) {
                                             aria-label={`Marcar "${st.title}" como feito`}
                                         />
 
-                                        <input
-                                            className="task-sub-input"
+                                        <SubtopicInput
                                             value={st.title}
                                             maxLength={100}
-                                            autoComplete="off"
-                                            onChange={e => updateStep(i, { title: e.target.value })}
+                                            onChange={v => updateStep(i, { title: v })}
                                         />
 
                                         <button

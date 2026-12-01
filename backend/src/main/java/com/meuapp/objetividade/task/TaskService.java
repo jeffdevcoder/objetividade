@@ -210,8 +210,8 @@ public class TaskService {
         if (inputs == null) return;
 
         long filled = inputs.stream().filter(i -> !i.title().trim().isEmpty()).count();
-        if (filled > 10) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Máximo de 10 subtarefas");
+        if (filled > 20) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Máximo de 20 subtarefas");
         }
 
         Map<Long, Subtask> existing = new HashMap<>();

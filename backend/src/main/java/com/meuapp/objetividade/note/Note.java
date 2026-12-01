@@ -29,6 +29,9 @@ public class Note {
     @Column(name = "due_date")
     private LocalDate date;
 
+    @Column(nullable = false, columnDefinition = "integer default 0")
+    private int position = 0;
+
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
@@ -44,4 +47,6 @@ public class Note {
     public LocalDate getDate() { return date; }
     public void setDate(LocalDate date) { this.date = date; }
     public LocalDateTime getCreatedAt() { return createdAt; }
+    public int getPosition() { return position; }
+    public void setPosition(int position) { this.position = position; }
 }

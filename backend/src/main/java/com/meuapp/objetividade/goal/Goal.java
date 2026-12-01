@@ -34,6 +34,9 @@ public class Goal {
     @Column(name = "achieved_on")
     private LocalDate achievedOn;
 
+    @Column(nullable = false, columnDefinition = "integer default 0")
+    private int position = 0;
+
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
@@ -55,5 +58,7 @@ public class Goal {
     public LocalDate getAchievedOn() { return achievedOn; }
     public void setAchievedOn(LocalDate achievedOn) { this.achievedOn = achievedOn; }
     public LocalDateTime getCreatedAt() { return createdAt; }
+    public int getPosition() { return position; }
+    public void setPosition(int position) { this.position = position; }
     public List<GoalStep> getSteps() { return steps; }
 }

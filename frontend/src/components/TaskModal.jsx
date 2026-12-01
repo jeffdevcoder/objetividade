@@ -3,6 +3,8 @@ import EmojiPicker from './EmojiPicker'
 import { TASK_EMOJI_GROUPS, TASK_EMOJI_PLACEHOLDER } from '../emojis'
 import { api } from '../api'
 import DateField from './DateField'
+import SubtopicInput from './SubtopicInput'
+import { MAX_SUBTOPICS } from '../subtopics'
 
 const OPTIONS = [
     ['ONCE', 'Uma vez'],
@@ -145,7 +147,7 @@ export default function TaskModal({ open, task, defaultDate, canCheck = true, on
         (custom && weekdays.length === 0)
 
     function addSub() {
-        if (subtasks.length >= 10) return
+        if (subtasks.length >= MAX_SUBTOPICS) return
         const text = newSub.trim()
         if (!text) return
         setSubtasks(list => [...list, { key: `n${subKey.current++}`, id: null, title: text, done: false }])
@@ -247,8 +249,8 @@ export default function TaskModal({ open, task, defaultDate, canCheck = true, on
                     />
 
                     <div className="task-subs-edit">
-                        <span className="form-label">Subtarefas ({subtasks.length}/10)</span>
-                        {subtasks.length < 10 && (
+                        <span className="form-label">Subtarefas ({subtasks.length}/{MAX_SUBTOPICS})</span>
+                        {subtasks.length < MAX_SUBTOPICS && (
                             <input
                                 className="form-input input-soft"
                                 placeholder="Adicionar subtarefa"
@@ -298,12 +300,10 @@ export default function TaskModal({ open, task, defaultDate, canCheck = true, on
                                     aria-label={`Marcar "${s.title}" como feita`}
                                 />
 
-                                <input
-                                    className="task-sub-input"
+                                <SubtopicInput
                                     value={s.title}
                                     maxLength={100}
-                                    autoComplete="off"
-                                    onChange={e => editSub(i, e.target.value)}
+                                    onChange={v => editSub(i, v)}
                                 />
 
                                 <button
