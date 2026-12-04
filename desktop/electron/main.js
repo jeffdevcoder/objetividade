@@ -6,6 +6,7 @@ const fs = require('node:fs')
 const http = require('node:http')
 const net = require('node:net')
 const path = require('node:path')
+const { setupUpdates } = require('./updater')
 
 // OBJETIVIDADE_PORT só serve para testes (rodar uma cópia ao lado da instalada).
 const PORT = Number(process.env.OBJETIVIDADE_PORT) || 47821
@@ -168,8 +169,18 @@ app.on('will-quit', e => {
     quitting = true
     if (!server) return
     e.preventDefault()
-    const proc = server
-    const force = setTimeout(() => proc.kill(), 10_000)
-    proc.once('exit', () => { clearTimeout(force); server = null; app.quit() })
-    try { proc.stdin.write('stop\n') } catch { proc.kill() }
+    stopServer().then(() => app.quit())
 })
+
+/** Pede ao servidor para encerrar (fecha o banco) e espera; força após 10 s. */
+function stopServer() {
+    const proc = server
+    if (!proc) return Promise.resolve()
+    return new Promise(resolve => {
+        const force = setTimeout(() => proc.kill(), 10_000)
+        proc.once('exit', () => { clearTimeout(force); server = null; resolve() })
+        try { proc.stdin.write('stop\n') } catch { proc.kill() }
+    })
+}
+
+setupUpdates({ stopServer, beforeInstall: () => { quitting = true } })

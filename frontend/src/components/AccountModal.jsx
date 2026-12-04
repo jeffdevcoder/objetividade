@@ -7,6 +7,8 @@ import PasswordStrength from './PasswordStrength'
 import PasswordInput from './PasswordInput'
 import { isStrongPassword } from '../password'
 import { ADD_AVATAR, prepareAvatarImage, UPLOADED_AVATAR } from '../avatars'
+import { IS_DESKTOP } from '../features'
+import UpdateSection from './UpdateSection'
 
 export default function AccountModal({ open, onClose }) {
     const { user, updateUser } = useAuth()
@@ -403,6 +405,8 @@ export default function AccountModal({ open, onClose }) {
                         )}
                         {message('data')}
                     </section>
+
+                    {IS_DESKTOP && open && <UpdateSection />}
                 </div>
 
                 <div className="task-actions">

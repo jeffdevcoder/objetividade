@@ -14,7 +14,7 @@ Aplicação web e programa desktop de organização pessoal: tarefas do dia, fin
 - **Windows:** abra o `.exe` e siga o instalador. Se aparecer o aviso do SmartScreen, clique em *Mais informações → Executar assim mesmo*.
 - **Linux:** `sudo apt install ./Objetividade-linux.deb` (na pasta onde o arquivo foi baixado).
 
-Para atualizar, baixe e instale a versão nova por cima: seus dados são mantidos. Todas as versões ficam em [Releases](https://github.com/jeffdevcoder/springboot-react-objetividade/releases).
+Para atualizar, use **Configurações de conta → Verificar atualização** dentro do programa (é a única função que usa a internet, e só quando clicada) ou baixe e instale a versão nova por cima. Seus dados são mantidos. Todas as versões ficam em [Releases](https://github.com/jeffdevcoder/springboot-react-objetividade/releases).
 
 ## Funcionalidades
 

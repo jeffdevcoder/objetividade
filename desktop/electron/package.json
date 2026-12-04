@@ -1,7 +1,7 @@
 {
   "name": "objetividade",
   "productName": "Objetividade",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Organização pessoal: tarefas, finanças, estudos, ideias e metas",
   "author": {
     "name": "Objetividade",
@@ -26,6 +26,7 @@
     },
     "files": [
       "main.js",
+      "updater.js",
       "preload.js",
       "loading.html",
       "icon.png"
@@ -64,7 +65,17 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "shortcutName": "Objetividade"
-    }
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "jeffdevcoder",
+        "repo": "springboot-react-objetividade"
+      }
+    ]
   },
-  "desktopName": "objetividade.desktop"
+  "desktopName": "objetividade.desktop",
+  "dependencies": {
+    "electron-updater": "6.8.11"
+  }
 }

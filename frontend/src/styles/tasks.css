@@ -961,6 +961,8 @@ html[data-theme="dark"] .task-overlay .task-noend input[type="checkbox"]:checked
 .account-sublabel span { font-weight: 400; color: var(--color-muted); }
 .account-outline { border-color: var(--color-border); }
 .account-import { display: flex; flex-direction: column; gap: 8px; }
+.account-update-row { align-items: center; justify-content: space-between; }
+.account-version { color: var(--color-muted); font-size: 14px; }
 .account-import .account-row { justify-content: flex-end; }
 
 @media (max-width: 560px) {

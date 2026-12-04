@@ -4,11 +4,11 @@ import { ADD_AVATAR, AVATARS, UPLOADED_AVATAR, avatarSrc } from '../avatars'
 export default function AvatarCarousel({ user, value, onChange }) {
     const items = [
         { file: null, label: 'Sem foto' },
+        { file: ADD_AVATAR, label: 'Enviar foto' },
         ...(user?.avatarImage ? [{ file: UPLOADED_AVATAR, label: 'Sua foto', src: user.avatarImage }] : []),
         ...AVATARS
             .filter(file => !user?.hiddenAvatars?.includes(file))
             .map((file, i) => ({ file, label: `Foto ${i + 1}` })),
-        { file: ADD_AVATAR, label: 'Enviar foto' },
     ]
     const index = Math.max(items.findIndex(i => i.file === (value ?? null)), 0)
     const trackRef = useRef(null)

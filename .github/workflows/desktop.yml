@@ -51,6 +51,8 @@ jobs:
           path: |
             desktop/dist/*.exe
             desktop/dist/*.deb
+            desktop/dist/latest*.yml
+            desktop/dist/*.blockmap
 
       - name: Publicar na release
         if: github.ref_type == 'tag'
@@ -60,4 +62,7 @@ jobs:
           gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 \
             || gh release create "$GITHUB_REF_NAME" --title "Objetividade $VERSION" --generate-notes \
             || true
-          gh release upload "$GITHUB_REF_NAME" desktop/dist/*.exe desktop/dist/*.deb --clobber
+          # latest*.yml é o que o "Verificar atualização" do programa consulta.
+          shopt -s nullglob
+          gh release upload "$GITHUB_REF_NAME" desktop/dist/*.exe desktop/dist/*.deb \
+            desktop/dist/latest*.yml desktop/dist/*.blockmap --clobber
