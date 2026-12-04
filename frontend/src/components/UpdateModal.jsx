@@ -1,0 +1,73 @@
+import { useEffect, useState } from 'react'
+
+const desktop = window.objetividadeDesktop
+
+/**
+ * "Verificar atualização" (menu do perfil, só no programa desktop). Abre já verificando;
+ * é a única parte do programa que usa a internet.
+ */
+export default function UpdateModal({ open, onClose }) {
+    const [version, setVersion] = useState('')
+    const [state, setState] = useState(null)
+    const [wasOpen, setWasOpen] = useState(false)
+
+    useEffect(() => {
+        desktop.version().then(setVersion)
+        return desktop.onUpdateProgress(p => setState(p))
+    }, [])
+
+    if (open !== wasOpen) {
+        setWasOpen(open)
+        if (open) setState({ phase: 'checking' })
+    }
+
+    useEffect(() => {
+        if (!open) return
+        let active = true
+        desktop.runUpdate().then(result => {
+            if (!active) return
+            if (result.status === 'latest') setState({ phase: 'latest' })
+            else if (result.status === 'installing') setState({ phase: 'install', version: result.version })
+            else if (result.status === 'dev') setState({ phase: 'error', text: 'Disponível só no programa instalado.' })
+            else if (result.status === 'error') setState({ phase: 'error' })
+        })
+        return () => { active = false }
+    }, [open])
+
+    const busy = ['checking', 'download', 'install'].includes(state?.phase)
+
+    useEffect(() => {
+        if (!open || busy) return
+        const onKey = e => e.key === 'Escape' && onClose()
+        window.addEventListener('keydown', onKey)
+        return () => window.removeEventListener('keydown', onKey)
+    }, [open, busy, onClose])
+
+    const text = {
+        checking: 'Verificando…',
+        latest: 'Você já está na versão mais recente.',
+        download: `Baixando a versão ${state?.version ?? 'nova'}… ${state?.percent ?? 0}%`,
+        install: 'Instalando… o Objetividade vai reiniciar. Se o sistema pedir, digite sua senha.',
+        error: state?.text ?? 'Não foi possível verificar agora. Confira sua conexão com a internet.',
+    }[state?.phase]
+
+    return (
+        <div className={`task-overlay ${open ? 'is-open' : ''}`} onMouseDown={() => !busy && onClose()}>
+            <div className="task-modal update-modal" onMouseDown={e => e.stopPropagation()}>
+                <h2>Atualização</h2>
+                <p className="update-version">Versão instalada: {version}</p>
+                {text && (
+                    <p className={`update-status ${state.phase === 'error' ? 'is-error' : ''}`} role="status">
+                        {text}
+                    </p>
+                )}
+                {state?.phase === 'download' && (
+                    <div className="update-bar"><span style={{ width: `${state.percent ?? 0}%` }} /></div>
+                )}
+                <div className="task-actions">
+                    <button type="button" className="task-btn" disabled={busy} onClick={onClose}>Fechar</button>
+                </div>
+            </div>
+        </div>
+    )
+}
