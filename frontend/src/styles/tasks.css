@@ -959,15 +959,12 @@ html[data-theme="dark"] .task-overlay .task-noend input[type="checkbox"]:checked
 .account-msg.is-error { color: var(--color-error); }
 .account-sublabel { margin-top: 4px; font-size: 13px; font-weight: 600; }
 .account-sublabel span { font-weight: 400; color: var(--color-muted); }
-.account-outline { border-color: var(--color-border); }
-.account-import { display: flex; flex-direction: column; gap: 8px; }
-.update-modal { max-width: 420px; }
-.update-version { margin: 0; color: var(--color-muted); font-size: 14px; }
-.update-status { margin: 0; }
-.update-status.is-error { color: var(--color-error); }
-.update-bar { height: 6px; border-radius: 6px; background: var(--color-border); overflow: hidden; }
-.update-bar span { display: block; height: 100%; background: var(--color-primary); transition: width 0.2s ease; }
-.account-import .account-row { justify-content: flex-end; }
+.menu-modal { max-width: 420px; }
+.menu-modal-text { margin: 0; color: var(--color-muted); font-size: 14px; }
+.menu-modal-status { margin: 0; }
+.menu-modal-status.is-error { color: var(--color-error); }
+.menu-modal-bar { height: 6px; border-radius: 6px; background: var(--color-border); overflow: hidden; }
+.menu-modal-bar span { display: block; height: 100%; background: var(--color-primary); transition: width 0.2s ease; }
 
 @media (max-width: 560px) {
     .user-name { display: none; }

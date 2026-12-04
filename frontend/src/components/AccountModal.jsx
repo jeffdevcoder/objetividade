@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../AuthContext'
-import { api, downloadFile } from '../api'
+import { api } from '../api'
 import { useNavigate } from 'react-router-dom'
 import AvatarCarousel from './AvatarCarousel'
 import PasswordStrength from './PasswordStrength'
@@ -21,8 +21,6 @@ export default function AccountModal({ open, onClose }) {
     const [busy, setBusy] = useState('')
     const [status, setStatus] = useState(null)
     const [wasOpen, setWasOpen] = useState(false)
-    const [importFile, setImportFile] = useState(null)
-    const fileInput = useRef(null)
     const photoInput = useRef(null)
     const [carouselKey, setCarouselKey] = useState(0)
     const [confirmDeletePhoto, setConfirmDeletePhoto] = useState(false)
@@ -39,7 +37,6 @@ export default function AccountModal({ open, onClose }) {
             setNewPwd('')
             setConfirmPwd('')
             setStatus(null)
-            setImportFile(null)
         }
     }
 
@@ -134,31 +131,6 @@ export default function AccountModal({ open, onClose }) {
         onClose()
         updateUser(null)
         navigate('/login', { replace: true, state: { notice: 'Senha alterada. Entre novamente com a nova senha.' } })
-    }
-
-    const exportData = async () => {
-        await downloadFile('/data/export', 'objetividade-dados.json')
-    }
-
-    const pickImportFile = async e => {
-        const file = e.target.files?.[0]
-        e.target.value = ''
-        if (!file) return
-        setStatus(null)
-        try {
-            const data = JSON.parse(await file.text())
-            if (data?.app !== 'objetividade') throw new Error()
-            setImportFile({ name: file.name, data })
-        } catch {
-            setImportFile(null)
-            setStatus({ key: 'data', ok: false, text: 'Este arquivo não é um arquivo de dados do Objetividade' })
-        }
-    }
-
-    const importData = async () => {
-        await api('/data/import', { method: 'POST', body: importFile.data })
-        setImportFile(null)
-        setTimeout(() => window.location.reload(), 1200)
     }
 
     const message = key =>
@@ -353,56 +325,6 @@ export default function AccountModal({ open, onClose }) {
                         )}
                         {message('password')}
                     </form>
-
-                    <section className="account-section">
-                        <span className="form-label">Dados</span>
-                        <div className="account-row">
-                            <button
-                                type="button"
-                                className="task-btn is-primary"
-                                disabled={busy === 'data'}
-                                onClick={() => run('data', exportData, 'Arquivo salvo na pasta de downloads')}
-                            >
-                                Salvar informações
-                            </button>
-                            <button
-                                type="button"
-                                className="task-btn account-outline"
-                                disabled={busy === 'data'}
-                                onClick={() => fileInput.current?.click()}
-                            >
-                                Importar dados
-                            </button>
-                            <input
-                                ref={fileInput}
-                                type="file"
-                                accept=".json,application/json"
-                                hidden
-                                onChange={pickImportFile}
-                            />
-                        </div>
-                        {importFile && (
-                            <div className="account-import task-fade">
-                                <p className="account-msg is-error">
-                                    Importar <strong>{importFile.name}</strong> vai substituir todos os seus dados atuais.
-                                </p>
-                                <div className="account-row">
-                                    <button type="button" className="task-btn" onClick={() => setImportFile(null)}>
-                                        Cancelar
-                                    </button>
-                                    <button
-                                        type="button"
-                                        className="task-btn is-primary"
-                                        disabled={busy === 'data'}
-                                        onClick={() => run('data', importData, 'Dados importados! Recarregando…')}
-                                    >
-                                        Substituir e importar
-                                    </button>
-                                </div>
-                            </div>
-                        )}
-                        {message('data')}
-                    </section>
                 </div>
 
                 <div className="task-actions">

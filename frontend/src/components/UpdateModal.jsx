@@ -53,16 +53,16 @@ export default function UpdateModal({ open, onClose }) {
 
     return (
         <div className={`task-overlay ${open ? 'is-open' : ''}`} onMouseDown={() => !busy && onClose()}>
-            <div className="task-modal update-modal" onMouseDown={e => e.stopPropagation()}>
+            <div className="task-modal menu-modal" onMouseDown={e => e.stopPropagation()}>
                 <h2>Atualização</h2>
-                <p className="update-version">Versão instalada: {version}</p>
+                <p className="menu-modal-text">Versão instalada: {version}</p>
                 {text && (
-                    <p className={`update-status ${state.phase === 'error' ? 'is-error' : ''}`} role="status">
+                    <p className={`menu-modal-status ${state.phase === 'error' ? 'is-error' : ''}`} role="status">
                         {text}
                     </p>
                 )}
                 {state?.phase === 'download' && (
-                    <div className="update-bar"><span style={{ width: `${state.percent ?? 0}%` }} /></div>
+                    <div className="menu-modal-bar"><span style={{ width: `${state.percent ?? 0}%` }} /></div>
                 )}
                 <div className="task-actions">
                     <button type="button" className="task-btn" disabled={busy} onClick={onClose}>Fechar</button>
