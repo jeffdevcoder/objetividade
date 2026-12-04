@@ -1,11 +1,11 @@
 # Banco H2 local (contém dados dos usuários)
-data/
+/data/
 backend/data/
 *.mv.db
 *.trace.db
 
 # Backups automáticos do banco (DatabaseBackup)
-backups/
+/backups/
 backend/backups/
 
 # Executável desktop (desktop/build.sh)

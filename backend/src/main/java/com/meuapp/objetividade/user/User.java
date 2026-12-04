@@ -26,6 +26,19 @@ public class User {
     @Column(name = "avatar_image")
     private String avatarImage;
 
+    /** Fotos padrão que o usuário excluiu da própria lista, separadas por vírgula. */
+    @Column(name = "hidden_avatars", length = 512)
+    private String hiddenAvatars;
+
+    public java.util.Set<String> getHiddenAvatars() {
+        if (hiddenAvatars == null || hiddenAvatars.isBlank()) return new java.util.TreeSet<>();
+        return new java.util.TreeSet<>(java.util.Arrays.asList(hiddenAvatars.split(",")));
+    }
+
+    public void setHiddenAvatars(java.util.Collection<String> files) {
+        this.hiddenAvatars = files == null || files.isEmpty() ? null : String.join(",", new java.util.TreeSet<>(files));
+    }
+
     public String getAvatarImage() {
         return avatarImage;
     }

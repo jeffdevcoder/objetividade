@@ -23,7 +23,7 @@ Para atualizar, baixe e instale a versão nova por cima: seus dados são mantido
 - **Estudos** — matérias, registro de sessões e Pomodoro.
 - **Ideias** — anotações com data opcional e contagem regressiva.
 - **Metas** — metas com prazo e subtópicos, barra de progresso e comemoração ao conquistar.
-- **Perfil** — estatísticas de uso, avatar e tema claro/escuro.
+- **Perfil** — estatísticas de uso, foto de perfil (avatares prontos ou foto própria, com opção de excluir) e tema claro/escuro.
 - **Conta** — cadastro com código de verificação por e-mail e recuperação de senha.
 - **Dados** — em *Configurações de conta*, "Salvar informações" baixa um arquivo `.json` com todos os seus dados e "Importar dados" restaura esse arquivo (substituindo os dados atuais).
 
@@ -61,7 +61,7 @@ docker run -p 8080:8080 -v ./data:/data -e SPRING_DATASOURCE_URL=jdbc:h2:file:/d
 
 ## Programa desktop (Windows/Linux)
 
-O Objetividade também roda como programa instalado, com janela própria (Electron) e sem precisar de servidor nem navegador. O instalador já traz o Java: ao abrir, o programa inicia o backend em `127.0.0.1:47821` por trás da janela e o encerra ao fechar. Os dados ficam num banco local em `%APPDATA%\Objetividade\dados` (Windows) ou `~/.config/Objetividade/dados` (Linux). O programa funciona totalmente offline: o cadastro não pede código por e-mail, não existe "Esqueceu a senha?" e só nele dá para enviar uma foto própria de perfil.
+O Objetividade também roda como programa instalado, com janela própria (Electron) e sem precisar de servidor nem navegador. O instalador já traz o Java: ao abrir, o programa inicia o backend em `127.0.0.1:47821` por trás da janela e o encerra ao fechar. Os dados ficam num banco local em `%APPDATA%\Objetividade\dados` (Windows) ou `~/.config/Objetividade/dados` (Linux). O programa funciona totalmente offline: o cadastro não pede código por e-mail e não existe "Esqueceu a senha?".
 
 Para gerar o instalador (no próprio sistema de destino, com JDK 25 e Node 24; no Windows, pelo Git Bash):
 

@@ -82,10 +82,35 @@ public class UserService {
         return repository.save(user);
     }
 
+    /**
+     * Exclui uma foto da lista do usuário: a enviada é apagada; uma foto padrão só some
+     * para ele. Se era a foto em uso, o perfil fica sem foto.
+     */
+    public User deleteAvatar(String email, String avatar) {
+        User user = findByEmail(email);
+        if (UPLOADED_AVATAR.equals(avatar)) {
+            if (user.getAvatarImage() == null) throw notFound();
+            user.setAvatarImage(null);
+        } else if (avatar != null && AVATARS.contains(avatar)) {
+            java.util.Set<String> hidden = user.getHiddenAvatars();
+            hidden.add(avatar);
+            user.setHiddenAvatars(hidden);
+        } else {
+            throw notFound();
+        }
+        if (avatar.equals(user.getAvatar())) user.setAvatar(null);
+        return repository.save(user);
+    }
+
+    private static ResponseStatusException notFound() {
+        return new ResponseStatusException(HttpStatus.NOT_FOUND, "Foto não encontrada");
+    }
+
     public User updateAvatar(String email, String avatar) {
         User user = findByEmail(email);
         boolean uploaded = UPLOADED_AVATAR.equals(avatar) && user.getAvatarImage() != null;
-        if (avatar != null && !uploaded && !AVATARS.contains(avatar)) {
+        boolean preset = avatar != null && AVATARS.contains(avatar) && !user.getHiddenAvatars().contains(avatar);
+        if (avatar != null && !uploaded && !preset) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Foto de perfil inválida");
         }
         user.setAvatar(avatar);

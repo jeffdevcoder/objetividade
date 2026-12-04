@@ -31,8 +31,8 @@ build/
 
 ### VS Code ###
 .vscode/
-data/
+/data/
 
 # Credenciais locais de e-mail (nunca versionar)
 mail.local.properties
-backups/
+/backups/

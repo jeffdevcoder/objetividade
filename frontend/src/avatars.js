@@ -17,6 +17,9 @@ export const avatarSrc = file => `/${file}`
 /** Valor de `avatar` quando o usuário enviou a própria foto (só no programa desktop). */
 export const UPLOADED_AVATAR = 'upload'
 
+/** Item "+" do carrossel, que só serve para enviar uma foto (nunca é salvo). */
+export const ADD_AVATAR = '__add__'
+
 /** Endereço da imagem de um avatar, considerando a foto enviada pelo usuário. */
 export const userAvatarSrc = (user, file = user?.avatar) =>
     file === UPLOADED_AVATAR ? user?.avatarImage : avatarSrc(file)

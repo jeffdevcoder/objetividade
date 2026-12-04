@@ -1,11 +1,14 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
-import { AVATARS, UPLOADED_AVATAR, avatarSrc } from '../avatars'
+import { ADD_AVATAR, AVATARS, UPLOADED_AVATAR, avatarSrc } from '../avatars'
 
 export default function AvatarCarousel({ user, value, onChange }) {
     const items = [
         { file: null, label: 'Sem foto' },
         ...(user?.avatarImage ? [{ file: UPLOADED_AVATAR, label: 'Sua foto', src: user.avatarImage }] : []),
-        ...AVATARS.map((file, i) => ({ file, label: `Foto ${i + 1}` })),
+        ...AVATARS
+            .filter(file => !user?.hiddenAvatars?.includes(file))
+            .map((file, i) => ({ file, label: `Foto ${i + 1}` })),
+        { file: ADD_AVATAR, label: 'Enviar foto' },
     ]
     const index = Math.max(items.findIndex(i => i.file === (value ?? null)), 0)
     const trackRef = useRef(null)
@@ -147,7 +150,14 @@ export default function AvatarCarousel({ user, value, onChange }) {
                             scrollTo(i)
                         }}
                     >
-                        {item.file ? (
+                        {item.file === ADD_AVATAR ? (
+                            <span className="avatar-add" aria-hidden="true">
+                                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                     strokeWidth="2" strokeLinecap="round">
+                                    <path d="M12 5v14M5 12h14" />
+                                </svg>
+                            </span>
+                        ) : item.file ? (
                             <img src={item.src ?? avatarSrc(item.file)} alt="" draggable="false" loading="lazy" />
                         ) : (
                             <span className="avatar-initial">{user?.name?.charAt(0).toUpperCase()}</span>

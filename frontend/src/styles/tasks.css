@@ -1041,8 +1041,7 @@ img.user-avatar { object-fit: cover; background: none; }
 
 .account-avatar-section { align-items: stretch; padding-top: 0; border-top: 0; }
 .account-avatar-actions { display: flex; justify-content: center; gap: 8px; }
-.account-avatar-actions .is-hidden { visibility: hidden; }
-.account-avatar-actions .is-gone { display: none; }
+.account-avatar-actions .task-btn.is-danger { margin-right: 0; }
 
 .avatar-carousel {
     display: grid;
@@ -1118,6 +1117,15 @@ img.user-avatar { object-fit: cover; background: none; }
     font-family: 'Manrope', sans-serif;
     font-size: 32px;
     font-weight: 800;
+}
+.avatar-add {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    border: 2px dashed var(--color-border);
+    border-radius: 50%;
+    color: var(--color-muted);
 }
 .avatar-track:focus-visible .avatar-option.is-selected { outline: 2px solid var(--color-primary); outline-offset: 3px; }
 

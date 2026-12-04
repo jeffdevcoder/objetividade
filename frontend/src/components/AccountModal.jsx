@@ -6,8 +6,7 @@ import AvatarCarousel from './AvatarCarousel'
 import PasswordStrength from './PasswordStrength'
 import PasswordInput from './PasswordInput'
 import { isStrongPassword } from '../password'
-import { IS_DESKTOP } from '../features'
-import { prepareAvatarImage, UPLOADED_AVATAR } from '../avatars'
+import { ADD_AVATAR, prepareAvatarImage, UPLOADED_AVATAR } from '../avatars'
 
 export default function AccountModal({ open, onClose }) {
     const { user, updateUser } = useAuth()
@@ -26,12 +25,14 @@ export default function AccountModal({ open, onClose }) {
     const fileInput = useRef(null)
     const photoInput = useRef(null)
     const [carouselKey, setCarouselKey] = useState(0)
+    const [confirmDeletePhoto, setConfirmDeletePhoto] = useState(false)
 
     if (open !== wasOpen) {
         setWasOpen(open)
         if (open) {
             setName(user?.name ?? '')
             setAvatar(user?.avatar ?? null)
+            setConfirmDeletePhoto(false)
             setEmail(user?.email ?? '')
             setEmailPwd('')
             setCurPwd('')
@@ -90,6 +91,26 @@ export default function AccountModal({ open, onClose }) {
         })
     }
 
+    const selectPhoto = file => {
+        setAvatar(file)
+        setConfirmDeletePhoto(false)
+        setStatus(s => (s?.key === 'avatar' ? null : s))
+    }
+
+    const deletePhoto = async () => {
+        if (!confirmDeletePhoto) {
+            setConfirmDeletePhoto(true)
+            return
+        }
+        setConfirmDeletePhoto(false)
+        await run('avatar', async () => {
+            const data = await api(`/auth/avatars/${encodeURIComponent(avatar)}`, { method: 'DELETE' })
+            updateUser(data)
+            setAvatar(data.avatar ?? null)
+            setCarouselKey(k => k + 1)
+        }, 'Foto excluída')
+    }
+
     const saveName = async () => {
         const data = await api('/auth/profile', { method: 'PUT', body: { name: name.trim() } })
         updateUser(data)
@@ -145,7 +166,7 @@ export default function AccountModal({ open, onClose }) {
             <p className={`account-msg ${status.ok ? '' : 'is-error'}`}>{status.text}</p>
         ) : null
 
-    const avatarChanged = avatar !== (user?.avatar ?? null)
+    const avatarChanged = avatar !== ADD_AVATAR && avatar !== (user?.avatar ?? null)
     const nameChanged = name.trim() && name.trim() !== user?.name
     const emailChanged = email.trim() && email.trim().toLowerCase() !== user?.email
 
@@ -160,13 +181,13 @@ export default function AccountModal({ open, onClose }) {
                         onSubmit={e => { e.preventDefault(); run('avatar', saveAvatar) }}
                     >
                         <span className="form-label">Foto de perfil</span>
-                        {open && <AvatarCarousel key={carouselKey} user={user} value={avatar} onChange={setAvatar} />}
+                        {open && <AvatarCarousel key={carouselKey} user={user} value={avatar} onChange={selectPhoto} />}
                         <div className="account-avatar-actions">
-                            {IS_DESKTOP && (
+                            {avatar === ADD_AVATAR ? (
                                 <>
                                     <button
                                         type="button"
-                                        className="task-btn account-outline"
+                                        className="task-btn is-primary"
                                         disabled={busy === 'avatar'}
                                         onClick={() => photoInput.current?.click()}
                                     >
@@ -180,14 +201,38 @@ export default function AccountModal({ open, onClose }) {
                                         onChange={uploadPhoto}
                                     />
                                 </>
+                            ) : (
+                                <>
+                                    <button
+                                        type="submit"
+                                        className="task-btn is-primary"
+                                        disabled={!avatarChanged || busy === 'avatar'}
+                                    >
+                                        Salvar
+                                    </button>
+                                    {avatar && (
+                                        <button
+                                            type="button"
+                                            className={`task-btn is-danger ${confirmDeletePhoto ? 'is-confirming' : ''}`}
+                                            disabled={busy === 'avatar'}
+                                            onClick={deletePhoto}
+                                            aria-label={confirmDeletePhoto ? 'Confirmar exclusão' : 'Excluir foto'}
+                                            title="Excluir foto"
+                                        >
+                                            <span className="task-trash" aria-hidden="true">
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                                     strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                                    <path d="M3 6h18" />
+                                                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                                                    <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                                                    <path d="M10 11v6M14 11v6" />
+                                                </svg>
+                                            </span>
+                                            <span className="task-confirm-text">Tem certeza?</span>
+                                        </button>
+                                    )}
+                                </>
                             )}
-                            <button
-                                type="submit"
-                                className={`task-btn is-primary ${avatarChanged ? '' : IS_DESKTOP ? 'is-gone' : 'is-hidden'}`}
-                                disabled={!avatarChanged || busy === 'avatar'}
-                            >
-                                Salvar
-                            </button>
                         </div>
                         {message('avatar')}
                     </form>
