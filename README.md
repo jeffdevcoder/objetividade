@@ -2,7 +2,19 @@
 
 🔗 **Acesse:** [objetividade.dev](https://objetividade.dev)
 
-Aplicação web de organização pessoal: tarefas do dia, finanças, estudos, ideias e metas num só lugar.
+Aplicação web e programa desktop de organização pessoal: tarefas do dia, finanças, estudos, ideias e metas num só lugar.
+
+## Baixar o programa
+
+| Sistema | Download |
+|---|---|
+| 🪟 **Windows** (10/11) | [Objetividade-windows.exe](https://github.com/jeffdevcoder/springboot-react-objetividade/releases/latest/download/Objetividade-windows.exe) |
+| 🐧 **Linux** (Ubuntu/Debian) | [Objetividade-linux.deb](https://github.com/jeffdevcoder/springboot-react-objetividade/releases/latest/download/Objetividade-linux.deb) |
+
+- **Windows:** abra o `.exe` e siga o instalador. Se aparecer o aviso do SmartScreen, clique em *Mais informações → Executar assim mesmo*.
+- **Linux:** `sudo apt install ./Objetividade-linux.deb` (na pasta onde o arquivo foi baixado).
+
+Para atualizar, baixe e instale a versão nova por cima: seus dados são mantidos. Todas as versões ficam em [Releases](https://github.com/jeffdevcoder/springboot-react-objetividade/releases).
 
 ## Funcionalidades
 
@@ -54,7 +66,7 @@ O Objetividade também roda como programa instalado, com janela própria (Electr
 Para gerar o instalador (no próprio sistema de destino, com JDK 25 e Node 24; no Windows, pelo Git Bash):
 
 ```bash
-desktop/build.sh 1.0.0
+desktop/build.sh 1.0.2
 ```
 
-Saída em `desktop/dist/`: `Objetividade-<versão>-win-x64.exe` (Windows) ou `Objetividade-<versão>-linux-amd64.deb` (Linux). O workflow *Executável desktop* gera os dois ao criar uma tag `v*` (ex.: `git tag v1.0.0 && git push --tags`) e anexa na release do GitHub.
+Saída em `desktop/dist/`: `Objetividade-windows.exe` ou `Objetividade-linux.deb` (sem a versão no nome, para os links de download acima sempre apontarem para a mais nova). Para publicar uma versão, crie uma tag `v*` (ex.: `git tag v1.0.2 && git push --tags`): o workflow *Executável desktop* gera os dois instaladores e os anexa na release, e os links passam a baixar essa versão.

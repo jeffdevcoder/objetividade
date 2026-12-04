@@ -4,8 +4,9 @@
 #   desktop/build.sh [versão]        ex.: desktop/build.sh 1.2.0
 #
 # Requer JDK 25 e Node 24. Resultado em desktop/dist/:
-#   Linux:   Objetividade-<versão>-linux-amd64.deb (instalador)
-#   Windows: Objetividade-<versão>-win-x64.exe (instalador)
+#   Linux:   Objetividade-linux.deb (instalador)
+#   Windows: Objetividade-windows.exe (instalador)
+# Os nomes não têm a versão para o link "releases/latest/download/..." do README sempre funcionar.
 set -euo pipefail
 
 VERSION="${1:-1.0.0}"

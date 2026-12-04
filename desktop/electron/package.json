@@ -41,7 +41,6 @@
       }
     ],
     "icon": "icon.png",
-    "artifactName": "Objetividade-${version}-${os}-${arch}.${ext}",
     "linux": {
       "target": [
         "deb"
@@ -50,12 +49,14 @@
       "syncDesktopName": true
     },
     "deb": {
-      "packageName": "objetividade"
+      "packageName": "objetividade",
+      "artifactName": "Objetividade-linux.${ext}"
     },
     "win": {
       "target": [
         "nsis"
-      ]
+      ],
+      "artifactName": "Objetividade-windows.${ext}"
     },
     "nsis": {
       "oneClick": false,
