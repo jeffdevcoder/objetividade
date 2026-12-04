@@ -1,8 +1,8 @@
-import { avatarSrc } from '../avatars'
+import { userAvatarSrc } from '../avatars'
 
 export default function Avatar({ user, className }) {
-    if (user?.avatar) {
-        return <img className={`${className} is-photo`} src={avatarSrc(user.avatar)} alt="" draggable="false" />
+    if (user?.avatar && userAvatarSrc(user)) {
+        return <img className={`${className} is-photo`} src={userAvatarSrc(user)} alt="" draggable="false" />
     }
     return (
         <span className={className} aria-hidden="true">

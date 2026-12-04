@@ -29,3 +29,23 @@ export async function api(path, { method = 'GET', body } = {}) {
     }
     return data
 }
+
+export async function downloadFile(path, fallbackName) {
+    const res = await fetch(`/api${path}`, { credentials: 'include' })
+    if (!res.ok) {
+        const data = await res.json().catch(() => null)
+        throw new Error(data?.message || 'Erro ao baixar o arquivo')
+    }
+
+    const disposition = res.headers.get('Content-Disposition') || ''
+    const name = disposition.match(/filename="?([^";]+)"?/)?.[1] || fallbackName
+
+    const url = URL.createObjectURL(await res.blob())
+    const link = document.createElement('a')
+    link.href = url
+    link.download = name
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    URL.revokeObjectURL(url)
+}

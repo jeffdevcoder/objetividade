@@ -53,12 +53,39 @@ public class UserService {
     }
 
     public static final Set<String> AVATARS = Set.of(
-            "asuka.webp", "chad.jpeg", "goku.jpeg", "ichigo.jpeg", "luffy.jpeg", "nami.jpeg",
+            "asuka.webp", "goku.jpeg", "ichigo.jpeg", "luffy.jpeg", "nami.jpeg",
             "naruto.jpeg", "rey.jpeg", "robin.jpg", "sailormoon.jpeg", "shinji.jpeg", "zoro.jpeg");
+
+    /** Valor de {@code avatar} que indica a foto enviada pelo usuário. */
+    public static final String UPLOADED_AVATAR = "upload";
+    private static final String JPEG_PREFIX = "data:image/jpeg;base64,";
+    private static final int MAX_IMAGE_CHARS = 400_000;
+
+    /** Confere se é uma imagem JPEG em data URL, do jeito que o frontend gera. */
+    public static boolean isValidAvatarImage(String image) {
+        if (image == null || image.length() > MAX_IMAGE_CHARS || !image.startsWith(JPEG_PREFIX)) return false;
+        try {
+            byte[] bytes = java.util.Base64.getDecoder().decode(image.substring(JPEG_PREFIX.length()));
+            return bytes.length > 3 && (bytes[0] & 0xFF) == 0xFF && (bytes[1] & 0xFF) == 0xD8 && (bytes[2] & 0xFF) == 0xFF;
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+    }
+
+    public User uploadAvatar(String email, String image) {
+        if (!isValidAvatarImage(image)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Imagem inválida");
+        }
+        User user = findByEmail(email);
+        user.setAvatarImage(image);
+        user.setAvatar(UPLOADED_AVATAR);
+        return repository.save(user);
+    }
 
     public User updateAvatar(String email, String avatar) {
         User user = findByEmail(email);
-        if (avatar != null && !AVATARS.contains(avatar)) {
+        boolean uploaded = UPLOADED_AVATAR.equals(avatar) && user.getAvatarImage() != null;
+        if (avatar != null && !uploaded && !AVATARS.contains(avatar)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Foto de perfil inválida");
         }
         user.setAvatar(avatar);

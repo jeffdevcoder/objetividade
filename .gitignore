@@ -7,3 +7,7 @@ backend/data/
 # Backups automáticos do banco (DatabaseBackup)
 backups/
 backend/backups/
+
+# Executável desktop (desktop/build.sh)
+desktop/build/
+desktop/dist/

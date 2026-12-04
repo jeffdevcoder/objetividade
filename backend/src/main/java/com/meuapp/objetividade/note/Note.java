@@ -47,6 +47,7 @@ public class Note {
     public LocalDate getDate() { return date; }
     public void setDate(LocalDate date) { this.date = date; }
     public LocalDateTime getCreatedAt() { return createdAt; }
+    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
     public int getPosition() { return position; }
     public void setPosition(int position) { this.position = position; }
 }

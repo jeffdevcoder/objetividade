@@ -959,6 +959,9 @@ html[data-theme="dark"] .task-overlay .task-noend input[type="checkbox"]:checked
 .account-msg.is-error { color: var(--color-error); }
 .account-sublabel { margin-top: 4px; font-size: 13px; font-weight: 600; }
 .account-sublabel span { font-weight: 400; color: var(--color-muted); }
+.account-outline { border-color: var(--color-border); }
+.account-import { display: flex; flex-direction: column; gap: 8px; }
+.account-import .account-row { justify-content: flex-end; }
 
 @media (max-width: 560px) {
     .user-name { display: none; }
@@ -1037,8 +1040,9 @@ html[data-theme="dark"] .task-overlay .task-noend input[type="checkbox"]:checked
 img.user-avatar { object-fit: cover; background: none; }
 
 .account-avatar-section { align-items: stretch; padding-top: 0; border-top: 0; }
-.account-avatar-save { align-self: center; }
-.account-avatar-save.is-hidden { visibility: hidden; }
+.account-avatar-actions { display: flex; justify-content: center; gap: 8px; }
+.account-avatar-actions .is-hidden { visibility: hidden; }
+.account-avatar-actions .is-gone { display: none; }
 
 .avatar-carousel {
     display: grid;
@@ -1116,14 +1120,6 @@ img.user-avatar { object-fit: cover; background: none; }
     font-weight: 800;
 }
 .avatar-track:focus-visible .avatar-option.is-selected { outline: 2px solid var(--color-primary); outline-offset: 3px; }
-
-.avatar-caption {
-    grid-column: 1 / -1;
-    margin: 0;
-    color: var(--color-muted);
-    font-size: 13px;
-    text-align: center;
-}
 
 @media (hover: none) {
     .avatar-arrow { display: none; }

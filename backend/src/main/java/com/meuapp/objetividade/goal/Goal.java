@@ -58,6 +58,7 @@ public class Goal {
     public LocalDate getAchievedOn() { return achievedOn; }
     public void setAchievedOn(LocalDate achievedOn) { this.achievedOn = achievedOn; }
     public LocalDateTime getCreatedAt() { return createdAt; }
+    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
     public int getPosition() { return position; }
     public void setPosition(int position) { this.position = position; }
     public List<GoalStep> getSteps() { return steps; }

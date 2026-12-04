@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'">
+    <title>Objetividade</title>
+    <style>
+        html, body { height: 100%; margin: 0; }
+        body {
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px;
+            background: #000; color: #a3a3a3;
+            font: 14px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        }
+        img { width: 72px; height: 72px; }
+        .bar { width: 160px; height: 3px; border-radius: 3px; background: #262626; overflow: hidden; }
+        .bar::after {
+            content: ""; display: block; width: 40%; height: 100%; border-radius: 3px; background: #e5e5e5;
+            animation: slide 1.1s ease-in-out infinite;
+        }
+        @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+    </style>
+</head>
+<body>
+    <img src="icon.png" alt="">
+    <div class="bar"></div>
+    <span>Iniciando o Objetividade…</span>
+</body>
+</html>

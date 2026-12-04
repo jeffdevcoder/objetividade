@@ -21,4 +21,7 @@ public class SubtaskCompletion {
 
     public SubtaskCompletion() {}
     public SubtaskCompletion(Subtask subtask, LocalDate date) { this.subtask = subtask; this.date = date; }
+
+    public Subtask getSubtask() { return subtask; }
+    public LocalDate getDate() { return date; }
 }

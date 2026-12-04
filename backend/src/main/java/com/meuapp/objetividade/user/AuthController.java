@@ -22,6 +22,8 @@ import org.springframework.web.bind.annotation.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Size;
 
+import org.springframework.web.server.ResponseStatusException;
+
 import java.security.Principal;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -50,6 +52,8 @@ public class AuthController {
 
     public record AvatarRequest(@Size(max = 64) String avatar) {}
 
+    public record AvatarUploadRequest(@NotBlank String image) {}
+
     public record EmailRequest(
             @NotBlank(message = "Informe o e-mail") @Email(message = "E-mail inválido") String email,
             @NotBlank(message = "Informe a senha atual") String currentPassword) {}
@@ -65,6 +69,8 @@ public class AuthController {
     private final LoginAttemptService loginAttempts;
     private final FindByIndexNameSessionRepository<? extends Session> sessions;
     private final SecurityContextRepository contextRepository = new HttpSessionSecurityContextRepository();
+    @org.springframework.beans.factory.annotation.Value("${app.desktop:false}")
+    private boolean desktop;
 
     public AuthController(UserService userService,
                           RegistrationService registration,
@@ -194,6 +200,13 @@ public class AuthController {
         return view(userService.updateAvatar(principal.getName(), body.avatar()));
     }
 
+    /** Enviar foto própria: só existe no programa desktop. */
+    @PutMapping("/avatar/upload")
+    public Map<String, Object> uploadAvatar(@Valid @RequestBody AvatarUploadRequest body, Principal principal) {
+        if (!desktop) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        return view(userService.uploadAvatar(principal.getName(), body.image()));
+    }
+
     @PutMapping("/email")
     public Map<String, Object> changeEmail(@Valid @RequestBody EmailRequest body,
                                            Authentication auth,
@@ -225,6 +238,7 @@ public class AuthController {
         m.put("email", user.getEmail());
         m.put("name", user.getName());
         m.put("avatar", user.getAvatar());
+        m.put("avatarImage", user.getAvatarImage());
         return m;
     }
 }

@@ -1,11 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../AuthContext'
-import { api } from '../api'
+import { api, downloadFile } from '../api'
 import { useNavigate } from 'react-router-dom'
 import AvatarCarousel from './AvatarCarousel'
 import PasswordStrength from './PasswordStrength'
 import PasswordInput from './PasswordInput'
 import { isStrongPassword } from '../password'
+import { IS_DESKTOP } from '../features'
+import { prepareAvatarImage, UPLOADED_AVATAR } from '../avatars'
 
 export default function AccountModal({ open, onClose }) {
     const { user, updateUser } = useAuth()
@@ -20,6 +22,10 @@ export default function AccountModal({ open, onClose }) {
     const [busy, setBusy] = useState('')
     const [status, setStatus] = useState(null)
     const [wasOpen, setWasOpen] = useState(false)
+    const [importFile, setImportFile] = useState(null)
+    const fileInput = useRef(null)
+    const photoInput = useRef(null)
+    const [carouselKey, setCarouselKey] = useState(0)
 
     if (open !== wasOpen) {
         setWasOpen(open)
@@ -32,6 +38,7 @@ export default function AccountModal({ open, onClose }) {
             setNewPwd('')
             setConfirmPwd('')
             setStatus(null)
+            setImportFile(null)
         }
     }
 
@@ -42,13 +49,13 @@ export default function AccountModal({ open, onClose }) {
         return () => window.removeEventListener('keydown', onKey)
     }, [open, onClose])
 
-    async function run(key, action) {
+    async function run(key, action, okText = 'Salvo com sucesso!') {
         setStatus(null)
         setBusy(key)
 
         try {
             await action()
-            setStatus({ key, ok: true, text: 'Salvo com sucesso!' })
+            setStatus({ key, ok: true, text: okText })
         } catch (err) {
             setStatus({
                 key,
@@ -63,6 +70,24 @@ export default function AccountModal({ open, onClose }) {
     const saveAvatar = async () => {
         const data = await api('/auth/avatar', { method: 'PUT', body: { avatar } })
         updateUser(data)
+    }
+
+    const uploadPhoto = async e => {
+        const file = e.target.files?.[0]
+        e.target.value = ''
+        if (!file) return
+        await run('avatar', async () => {
+            let image
+            try {
+                image = await prepareAvatarImage(file)
+            } catch {
+                throw new Error('Não foi possível abrir essa imagem')
+            }
+            const data = await api('/auth/avatar/upload', { method: 'PUT', body: { image } })
+            updateUser(data)
+            setAvatar(UPLOADED_AVATAR)
+            setCarouselKey(k => k + 1)
+        })
     }
 
     const saveName = async () => {
@@ -90,6 +115,31 @@ export default function AccountModal({ open, onClose }) {
         navigate('/login', { replace: true, state: { notice: 'Senha alterada. Entre novamente com a nova senha.' } })
     }
 
+    const exportData = async () => {
+        await downloadFile('/data/export', 'objetividade-dados.json')
+    }
+
+    const pickImportFile = async e => {
+        const file = e.target.files?.[0]
+        e.target.value = ''
+        if (!file) return
+        setStatus(null)
+        try {
+            const data = JSON.parse(await file.text())
+            if (data?.app !== 'objetividade') throw new Error()
+            setImportFile({ name: file.name, data })
+        } catch {
+            setImportFile(null)
+            setStatus({ key: 'data', ok: false, text: 'Este arquivo não é um arquivo de dados do Objetividade' })
+        }
+    }
+
+    const importData = async () => {
+        await api('/data/import', { method: 'POST', body: importFile.data })
+        setImportFile(null)
+        setTimeout(() => window.location.reload(), 1200)
+    }
+
     const message = key =>
         status?.key === key && status.text ? (
             <p className={`account-msg ${status.ok ? '' : 'is-error'}`}>{status.text}</p>
@@ -110,14 +160,35 @@ export default function AccountModal({ open, onClose }) {
                         onSubmit={e => { e.preventDefault(); run('avatar', saveAvatar) }}
                     >
                         <span className="form-label">Foto de perfil</span>
-                        {open && <AvatarCarousel user={user} value={avatar} onChange={setAvatar} />}
-                        <button
-                            type="submit"
-                            className={`task-btn is-primary account-avatar-save ${avatarChanged ? '' : 'is-hidden'}`}
-                            disabled={!avatarChanged || busy === 'avatar'}
-                        >
-                            Salvar
-                        </button>
+                        {open && <AvatarCarousel key={carouselKey} user={user} value={avatar} onChange={setAvatar} />}
+                        <div className="account-avatar-actions">
+                            {IS_DESKTOP && (
+                                <>
+                                    <button
+                                        type="button"
+                                        className="task-btn account-outline"
+                                        disabled={busy === 'avatar'}
+                                        onClick={() => photoInput.current?.click()}
+                                    >
+                                        Enviar foto
+                                    </button>
+                                    <input
+                                        ref={photoInput}
+                                        type="file"
+                                        accept="image/png,image/jpeg,image/webp,image/gif,image/bmp"
+                                        hidden
+                                        onChange={uploadPhoto}
+                                    />
+                                </>
+                            )}
+                            <button
+                                type="submit"
+                                className={`task-btn is-primary ${avatarChanged ? '' : IS_DESKTOP ? 'is-gone' : 'is-hidden'}`}
+                                disabled={!avatarChanged || busy === 'avatar'}
+                            >
+                                Salvar
+                            </button>
+                        </div>
                         {message('avatar')}
                     </form>
 
@@ -237,6 +308,56 @@ export default function AccountModal({ open, onClose }) {
                         )}
                         {message('password')}
                     </form>
+
+                    <section className="account-section">
+                        <span className="form-label">Dados</span>
+                        <div className="account-row">
+                            <button
+                                type="button"
+                                className="task-btn is-primary"
+                                disabled={busy === 'data'}
+                                onClick={() => run('data', exportData, 'Arquivo salvo na pasta de downloads')}
+                            >
+                                Salvar informações
+                            </button>
+                            <button
+                                type="button"
+                                className="task-btn account-outline"
+                                disabled={busy === 'data'}
+                                onClick={() => fileInput.current?.click()}
+                            >
+                                Importar dados
+                            </button>
+                            <input
+                                ref={fileInput}
+                                type="file"
+                                accept=".json,application/json"
+                                hidden
+                                onChange={pickImportFile}
+                            />
+                        </div>
+                        {importFile && (
+                            <div className="account-import task-fade">
+                                <p className="account-msg is-error">
+                                    Importar <strong>{importFile.name}</strong> vai substituir todos os seus dados atuais.
+                                </p>
+                                <div className="account-row">
+                                    <button type="button" className="task-btn" onClick={() => setImportFile(null)}>
+                                        Cancelar
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="task-btn is-primary"
+                                        disabled={busy === 'data'}
+                                        onClick={() => run('data', importData, 'Dados importados! Recarregando…')}
+                                    >
+                                        Substituir e importar
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+                        {message('data')}
+                    </section>
                 </div>
 
                 <div className="task-actions">

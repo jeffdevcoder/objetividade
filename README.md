@@ -13,6 +13,7 @@ Aplicação web de organização pessoal: tarefas do dia, finanças, estudos, id
 - **Metas** — metas com prazo e subtópicos, barra de progresso e comemoração ao conquistar.
 - **Perfil** — estatísticas de uso, avatar e tema claro/escuro.
 - **Conta** — cadastro com código de verificação por e-mail e recuperação de senha.
+- **Dados** — em *Configurações de conta*, "Salvar informações" baixa um arquivo `.json` com todos os seus dados e "Importar dados" restaura esse arquivo (substituindo os dados atuais).
 
 ## Tecnologias
 
@@ -45,3 +46,15 @@ Para o envio de e-mails, crie `backend/mail.local.properties` com as credenciais
 docker build -t objetividade .
 docker run -p 8080:8080 -v ./data:/data -e SPRING_DATASOURCE_URL=jdbc:h2:file:/data/checklist objetividade
 ```
+
+## Programa desktop (Windows/Linux)
+
+O Objetividade também roda como programa instalado, com janela própria (Electron) e sem precisar de servidor nem navegador. O instalador já traz o Java: ao abrir, o programa inicia o backend em `127.0.0.1:47821` por trás da janela e o encerra ao fechar. Os dados ficam num banco local em `%APPDATA%\Objetividade\dados` (Windows) ou `~/.config/Objetividade/dados` (Linux). O programa funciona totalmente offline: o cadastro não pede código por e-mail, não existe "Esqueceu a senha?" e só nele dá para enviar uma foto própria de perfil.
+
+Para gerar o instalador (no próprio sistema de destino, com JDK 25 e Node 24; no Windows, pelo Git Bash):
+
+```bash
+desktop/build.sh 1.0.0
+```
+
+Saída em `desktop/dist/`: `Objetividade-<versão>-win-x64.exe` (Windows) ou `Objetividade-<versão>-linux-amd64.deb` (Linux). O workflow *Executável desktop* gera os dois ao criar uma tag `v*` (ex.: `git tag v1.0.0 && git push --tags`) e anexa na release do GitHub.

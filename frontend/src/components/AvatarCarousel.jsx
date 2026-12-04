@@ -1,8 +1,12 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
-import { AVATARS, avatarSrc } from '../avatars'
+import { AVATARS, UPLOADED_AVATAR, avatarSrc } from '../avatars'
 
 export default function AvatarCarousel({ user, value, onChange }) {
-    const items = [{ file: null, name: 'Sem foto' }, ...AVATARS]
+    const items = [
+        { file: null, label: 'Sem foto' },
+        ...(user?.avatarImage ? [{ file: UPLOADED_AVATAR, label: 'Sua foto', src: user.avatarImage }] : []),
+        ...AVATARS.map((file, i) => ({ file, label: `Foto ${i + 1}` })),
+    ]
     const index = Math.max(items.findIndex(i => i.file === (value ?? null)), 0)
     const trackRef = useRef(null)
     const drag = useRef(null)
@@ -135,8 +139,7 @@ export default function AvatarCarousel({ user, value, onChange }) {
                         type="button"
                         role="option"
                         aria-selected={i === index}
-                        aria-label={item.name}
-                        title={item.name}
+                        aria-label={item.label}
                         tabIndex={-1}
                         className={`avatar-option ${i === index ? 'is-selected' : ''}`}
                         onClick={() => {
@@ -145,7 +148,7 @@ export default function AvatarCarousel({ user, value, onChange }) {
                         }}
                     >
                         {item.file ? (
-                            <img src={avatarSrc(item.file)} alt="" draggable="false" loading="lazy" />
+                            <img src={item.src ?? avatarSrc(item.file)} alt="" draggable="false" loading="lazy" />
                         ) : (
                             <span className="avatar-initial">{user?.name?.charAt(0).toUpperCase()}</span>
                         )}
@@ -166,7 +169,6 @@ export default function AvatarCarousel({ user, value, onChange }) {
                 </svg>
             </button>
 
-            <p className="avatar-caption">{items[index].name}</p>
         </div>
     )
 }

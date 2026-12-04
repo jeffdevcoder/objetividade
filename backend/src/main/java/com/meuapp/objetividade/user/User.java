@@ -21,6 +21,19 @@ public class User {
     @Column(length = 64)
     private String avatar;
 
+    /** Foto enviada pelo usuário (só no programa desktop), como data URL JPEG. */
+    @Lob
+    @Column(name = "avatar_image")
+    private String avatarImage;
+
+    public String getAvatarImage() {
+        return avatarImage;
+    }
+
+    public void setAvatarImage(String avatarImage) {
+        this.avatarImage = avatarImage;
+    }
+
     public String getAvatar() {
         return avatar;
     }

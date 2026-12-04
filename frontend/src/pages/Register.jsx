@@ -7,6 +7,7 @@ import ThemeToggle from "../components/ThemeToggle.jsx";
 import Logo from "../components/Logo.jsx";
 import PasswordStrength from '../components/PasswordStrength'
 import { isStrongPassword } from '../password'
+import { EMAIL_FEATURES } from '../features'
 
 const RESEND_SECONDS = 60
 
@@ -428,7 +429,7 @@ export default function Register() {
                         type="submit"
                         disabled={loading}
                     >
-                        {loading ? 'Enviando código...' : 'Criar minha conta'}
+                        {loading ? (EMAIL_FEATURES ? 'Enviando código...' : 'Criando conta...') : 'Criar minha conta'}
                         {!loading && <span aria-hidden="true">→</span>}
                     </button>
                 </form>

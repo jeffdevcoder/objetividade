@@ -1,0 +1,69 @@
+{
+  "name": "objetividade",
+  "productName": "Objetividade",
+  "version": "1.0.1",
+  "description": "Organização pessoal: tarefas, finanças, estudos, ideias e metas",
+  "author": {
+    "name": "Objetividade",
+    "email": "objetividade.dev@gmail.com"
+  },
+  "homepage": "https://objetividade.dev",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.3.4",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "dev.objetividade.app",
+    "productName": "Objetividade",
+    "directories": {
+      "output": "../dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "loading.html",
+      "icon.png"
+    ],
+    "extraResources": [
+      {
+        "from": "../build/runtime",
+        "to": "runtime"
+      },
+      {
+        "from": "../build/app",
+        "to": "app"
+      }
+    ],
+    "icon": "icon.png",
+    "artifactName": "Objetividade-${version}-${os}-${arch}.${ext}",
+    "linux": {
+      "target": [
+        "deb"
+      ],
+      "category": "Office",
+      "syncDesktopName": true
+    },
+    "deb": {
+      "packageName": "objetividade"
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Objetividade"
+    }
+  },
+  "desktopName": "objetividade.desktop"
+}
