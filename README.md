@@ -16,6 +16,10 @@ Aplicação web e programa desktop de organização pessoal: tarefas do dia, fin
 
 Para atualizar, use **Configurações de conta → Verificar atualização** dentro do programa (é a única função que usa a internet, e só quando clicada) ou baixe e instale a versão nova por cima. Seus dados são mantidos. Todas as versões ficam em [Releases](https://github.com/jeffdevcoder/springboot-react-objetividade/releases).
 
+## Documentação
+
+📄 [Baixar a documentação (PDF)](https://github.com/jeffdevcoder/springboot-react-objetividade/raw/main/docs/Objetividade-Documentacao.pdf) — ou [ver no GitHub](docs/Objetividade-Documentacao.pdf).
+
 ## Funcionalidades
 
 - **Tarefas** — tarefas únicas ou recorrentes, subtarefas, tags com filtro, emojis, tarefas urgentes e reordenação arrastando.
