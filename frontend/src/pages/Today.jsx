@@ -12,6 +12,8 @@ import FinancePanel from '../components/finance/FinancePanel.jsx'
 import StudyPanel from '../components/study/StudyPanel.jsx'
 import NotesPanel from '../components/notes/NotesPanel.jsx'
 import GoalsPanel from '../components/goals/GoalsPanel.jsx'
+import ThemeToggle from '../components/ThemeToggle'
+import UpdateButton from '../components/UpdateButton'
 import UserMenu from '../components/UserMenu'
 import EmojiPicker from '../components/EmojiPicker'
 import { TASK_EMOJI_GROUPS, TASK_EMOJI_PLACEHOLDER } from '../emojis'
@@ -374,6 +376,8 @@ export default function Today() {
                 </a>
 
                 <div className="user-area">
+                    <UpdateButton />
+                    <ThemeToggle />
                     <UserMenu />
                 </div>
             </header>

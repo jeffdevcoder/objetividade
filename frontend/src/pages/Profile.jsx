@@ -5,6 +5,8 @@ import { useAuth } from '../AuthContext'
 import AccountModal from '../components/AccountModal'
 import Avatar from '../components/Avatar'
 import Logo from '../components/Logo'
+import ThemeToggle from '../components/ThemeToggle'
+import UpdateButton from '../components/UpdateButton'
 import UserMenu from '../components/UserMenu'
 import { formatMoney } from '../finance'
 import { formatDuration } from '../study'
@@ -60,6 +62,8 @@ export default function Profile() {
                 </Link>
 
                 <div className="user-area">
+                    <UpdateButton />
+                    <ThemeToggle />
                     <UserMenu />
                 </div>
             </header>

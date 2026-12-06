@@ -4,7 +4,8 @@ const { contextBridge, ipcRenderer } = require('electron')
 contextBridge.exposeInMainWorld('objetividadeDesktop', {
     isDesktop: true,
     version: () => ipcRenderer.invoke('app:version'),
-    runUpdate: () => ipcRenderer.invoke('update:run'),
+    checkUpdate: () => ipcRenderer.invoke('update:check'),
+    installUpdate: () => ipcRenderer.invoke('update:install'),
     onUpdateProgress: callback => {
         const listener = (_event, data) => callback(data)
         ipcRenderer.on('update:progress', listener)

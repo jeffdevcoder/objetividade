@@ -874,6 +874,25 @@ html[data-theme="dark"] .task-overlay .task-noend input[type="checkbox"]:checked
 }
 .user-menu { position: relative; }
 
+.update-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--color-muted);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+.update-trigger:hover {
+    background: color-mix(in srgb, currentColor 8%, transparent);
+    color: var(--color-text);
+}
+
 .user-trigger {
     display: inline-flex;
     align-items: center;
@@ -969,6 +988,8 @@ html[data-theme="dark"] .task-overlay .task-noend input[type="checkbox"]:checked
 @media (max-width: 560px) {
     .user-name { display: none; }
     .user-trigger { padding-right: 8px; }
+    .update-trigger { padding: 7px; }
+    .update-trigger > span { display: none; }
 }
 
 @media (max-width: 560px) {

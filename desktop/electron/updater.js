@@ -1,4 +1,4 @@
-// "Verificar atualização" (Configurações de conta). É a única parte do programa que usa a
+// "Verificar se há atualização" (botão no topo). É a única parte do programa que usa a
 // internet, e só quando o usuário clica: nada é verificado ou baixado sozinho.
 const { app, ipcMain } = require('electron')
 const { autoUpdater } = require('electron-updater')
@@ -26,8 +26,22 @@ function setupUpdates({ stopServer, beforeInstall }) {
 
     ipcMain.handle('app:version', () => app.getVersion())
 
-    // Verifica; se houver versão nova, baixa e instala (o programa reinicia sozinho).
-    ipcMain.handle('update:run', async event => {
+    // Só verifica nas releases do GitHub; não baixa nada.
+    ipcMain.handle('update:check', async () => {
+        if (!app.isPackaged) return { status: 'dev' }
+        if (running) return { status: 'busy' }
+        try {
+            const result = await autoUpdater.checkForUpdates()
+            if (!result?.isUpdateAvailable) return { status: 'latest', version: app.getVersion() }
+            return { status: 'available', version: result.updateInfo.version }
+        } catch (err) {
+            autoUpdater.logger.error(err?.stack || String(err))
+            return { status: 'error' }
+        }
+    })
+
+    // Baixa e instala a versão encontrada por update:check (o programa reinicia sozinho).
+    ipcMain.handle('update:install', async event => {
         if (!app.isPackaged) return { status: 'dev' }
         if (running) return { status: 'busy' }
         running = true
