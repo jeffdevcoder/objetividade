@@ -332,6 +332,7 @@ cd ~/objetividade &amp;&amp; docker compose up -d</pre>
     <tr><td>Docker e Compose</td><td>docker.io, docker-compose-v2</td><td>Rodam o container</td></tr>
     <tr><td>Container objetividade</td><td>imagem ...:latest</td><td>Spring Boot (Java 25) que também entrega o front; unless-stopped</td></tr>
     <tr><td>docker-compose.yml</td><td>~/objetividade/</td><td>Imagem, porta local 8080, usuário 1000, fuso America/Sao_Paulo, limite de 1100 MB, COOKIE_SECURE=true e volume do banco</td></tr>
+    <tr><td>mail.env</td><td>/opt/objetividade/</td><td>Variáveis MAIL_* (senha de app do Google); dono ubuntu, permissão 600</td></tr>
     <tr><td>update.sh + cron</td><td>~/objetividade/</td><td>Atualiza a cada 2 minutos (acima)</td></tr>
     <tr><td>backup.sh + cron</td><td>~/objetividade/</td><td>Copia o banco todo dia às 03:00 UTC (00:00 em Brasília)</td></tr>
     <tr><td>Volume de dados</td><td>~/objetividade-data/</td><td>Arquivo do banco, fora do container</td></tr>
@@ -346,15 +347,12 @@ clone ~/springboot-react-objetividade.</p>
 <p>O cron volta para a latest na rodada seguinte. Para segurar a versão antiga, comente a linha do update.sh em
 <code>crontab -e</code>.</p>
 
-<div class="note">
-    <strong>A confirmar: credenciais de e-mail</strong>
-    Uma documentação anterior descrevia o container criado à mão com <code>docker run --env-file
-    /opt/objetividade/mail.env</code> (dono ubuntu, permissão 600) para as variáveis MAIL_*, sem atualização automática; o
-    relatório da cloud descreve o Docker Compose com cron. Confirme se o docker-compose.yml já lê esse arquivo:
-    <pre>grep -n -A2 env_file ~/objetividade/docker-compose.yml</pre>
-    Se não aparecer nada, acrescente ao serviço <code>env_file: /opt/objetividade/mail.env</code> e
-    <code>BACKUP_DIR=/data/backups</code> em environment, e rode <code>docker compose up -d</code>. Sem as variáveis
-    MAIL_*, o cadastro e o "Esqueceu a senha?" não enviam e-mail.
+<div class="note info">
+    <strong>Credenciais de e-mail</strong>
+    As variáveis MAIL_* ficam em /opt/objetividade/mail.env (dono ubuntu, permissão 600) e são carregadas pelo container;
+    o envio de e-mail (código de cadastro e "Esqueceu a senha?") está funcionando, confirmado em 10/12/2026. Ao mexer no
+    docker-compose.yml, mantenha esse arquivo no serviço: sem as variáveis MAIL_*, o cadastro e o "Esqueceu a senha?"
+    deixam de enviar e-mail.
 </div>
 
 <h2>8. Dados e backups</h2>
