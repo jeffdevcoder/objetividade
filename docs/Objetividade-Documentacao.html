@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Objetividade - Projeto e infraestrutura</title>
+<!--
+  Fonte do relatório. Para gerar o PDF (na raiz do repositório):
+  google-chrome --headless --no-pdf-header-footer \
+    --print-to-pdf=docs/Objetividade-Documentacao.pdf docs/Objetividade-Documentacao.html
+-->
+<style>
+    @page { size: A4; margin: 22mm 22mm 20mm; }
+    * { box-sizing: border-box; }
+    body {
+        margin: 0;
+        font-family: 'Aptos', 'Calibri', 'Carlito', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+        font-size: 10.5pt;
+        line-height: 1.45;
+        color: #111;
+        background: #fff;
+    }
+    h1 { text-align: center; font-weight: 400; font-size: 19pt; margin: 0 0 4px; }
+    .updated { text-align: center; color: #555; font-size: 9.5pt; margin: 0 0 14px; }
+    h2 { font-size: 15pt; margin: 26px 0 8px; break-after: avoid; }
+    h3 { font-size: 11.5pt; margin: 18px 0 6px; break-after: avoid; }
+    p { margin: 0 0 8px; }
+    p.lead { text-indent: 2.2em; }
+    ul, ol { margin: 4px 0 10px; padding-left: 2.2em; }
+    li { margin-bottom: 3px; }
+    table { width: 100%; border-collapse: collapse; margin: 8px 0 14px; font-size: 9.8pt; }
+    th, td { border: 1px solid #9a9a9a; padding: 6px 8px; text-align: left; vertical-align: top; }
+    th { background: #dce9f7; font-weight: 400; }
+    tr { break-inside: avoid; }
+    code { font-family: 'Cascadia Mono', 'DejaVu Sans Mono', Consolas, monospace; font-size: 9pt; }
+    pre {
+        font-family: 'Cascadia Mono', 'DejaVu Sans Mono', Consolas, monospace;
+        font-size: 8.8pt;
+        background: #f3f4f6;
+        border: 1px solid #dadce0;
+        border-radius: 4px;
+        padding: 8px 10px;
+        white-space: pre-wrap;
+        word-break: break-word;
+        margin: 6px 0 12px;
+        break-inside: avoid;
+    }
+    .note {
+        border-left: 4px solid #e0a100;
+        background: #fff8e1;
+        padding: 8px 12px;
+        margin: 10px 0 14px;
+        break-inside: avoid;
+    }
+    .note.info { border-color: #2f6fb3; background: #eef4fb; }
+    .note strong:first-child { display: block; margin-bottom: 3px; }
+    .muted { color: #555; }
+</style>
+</head>
+<body>
+
+<h1>Objetividade - Projeto e infraestrutura</h1>
+<p class="updated">Atualizado em 10/12/2026</p>
+
+<p class="lead">Objetividade é um app de produtividade pessoal (Spring Boot + React) que existe em duas formas: o site em
+<strong><em>https://objetividade.dev</em></strong>, numa instância EC2 da AWS, e um programa desktop offline para Windows e
+Linux (versão publicada 1.0.4). Este documento junta a documentação do projeto e o relatório da cloud.</p>
+
+<h2>Visão Geral</h2>
+<p class="lead">Cada usuário tem sua conta e os dados ficam isolados por usuário. A tela principal (/home) tem cinco abas:</p>
+<ul>
+    <li><strong>Tarefas:</strong> checklist do dia com recorrência, subtarefas, tags, emojis e reordenação.</li>
+    <li><strong>Finanças:</strong> receitas e despesas por mês, categorias, parcelamentos, lançamentos recorrentes e gráfico de rosca.</li>
+    <li><strong>Estudos:</strong> matérias, sessões e timer Pomodoro.</li>
+    <li><strong>Metas:</strong> objetivos com etapas e marcação de conquista.</li>
+    <li><strong>Ideias:</strong> anotações com emoji, data opcional e contagem regressiva, reordenação arrastando e uma
+        caixinha para marcar a ideia como colocada em prática. Dois botões alternam entre <em>Minhas ideias</em> e
+        <em>Colocadas em prática</em>.</li>
+</ul>
+<p>No menu do usuário ficam o Perfil (/profile), com estatísticas e foto (avatar pronto ou foto própria), as Configurações
+de conta, Salvar informações e Importar dados (backup do usuário em .json) e, só no programa desktop, Verificar
+atualização. Há também as telas de login e cadastro.</p>
+<p>Em produção, o sistema roda num container Docker numa EC2 (Ohio), atrás de um nginx com HTTPS, e se atualiza sozinho a
+cada git push na main (fluxo completo em <em>Deploy e atualização</em>). Dados em banco H2 em arquivo, fora do container,
+com backup diário.</p>
+<p>No computador, o programa desktop empacota o mesmo backend e frontend numa janela Electron com Java embutido, sem
+servidor nem navegador e com banco local. Detalhes em <em>Programa desktop</em>.</p>
+
+<h2>1. Stack e arquitetura</h2>
+<p class="lead">Monolito Spring Boot que serve a API REST em /api/** e o build do React como arquivos estáticos, tudo num
+único JAR/imagem Docker.</p>
+<table>
+    <tr><th>Camada</th><th>Tecnologia</th><th>Versão</th></tr>
+    <tr><td>Frontend</td><td>React + React Router, Vite, ESLint</td><td>React 19.2, Router 7.18, Vite 8.3</td></tr>
+    <tr><td>Backend</td><td>Spring Boot (Web MVC, Data JPA, Security, Validation, Mail, Thymeleaf)</td><td>Spring Boot 4.1.1, Java 25</td></tr>
+    <tr><td>Sessão</td><td>Spring Session JDBC (sessão no banco)</td><td>-</td></tr>
+    <tr><td>Banco</td><td>H2 em arquivo</td><td>-</td></tr>
+    <tr><td>Build/Deploy</td><td>Docker multi-stage, GitHub Actions → GHCR</td><td>Node 24, Temurin 25</td></tr>
+    <tr><td>Desktop</td><td>Electron, electron-builder (instaladores .exe/.deb), electron-updater, Java embutido via jlink</td><td>Electron 45.3, builder 26.18, updater 6.8</td></tr>
+</table>
+<ul>
+    <li>Autenticação por sessão: cookie HttpOnly, SameSite=Strict, Secure, validade de 365 dias; senhas com BCrypt.</li>
+    <li>CSRF: cookie XSRF-TOKEN lido pelo JS e enviado em X-XSRF-TOKEN (frontend/src/api.js).</li>
+    <li>SPA: SpaConfig devolve o index.html nas rotas do React; em desenvolvimento o Vite faz proxy de /api para localhost:8080.</li>
+    <li>Proteção de login: LoginAttemptService bloqueia força bruta (5 erros = 15 minutos).</li>
+    <li>Erros da API padronizados por ApiExceptionHandler.</li>
+</ul>
+
+<h3>Estrutura do repositório</h3>
+<p class="lead">Duas partes, backend/ (Maven) e frontend/ (npm), mais o Dockerfile e o workflow na raiz.</p>
+<table>
+    <tr><th>Caminho</th><th>Conteúdo</th></tr>
+    <tr><td>backend/.../config</td><td>Segurança, SPA, backup do banco, tratamento de erros</td></tr>
+    <tr><td>backend/.../user</td><td>Cadastro, login, perfil, avatar, troca de e-mail/senha, recuperação de senha</td></tr>
+    <tr><td>backend/.../task, finance, study, goal, note, profile</td><td>Um módulo por área, cada um com entidade JPA, Repository, Service, Controller e DTOs (*Request, *View)</td></tr>
+    <tr><td>backend/src/main/resources</td><td>application.properties e template do e-mail de verificação</td></tr>
+    <tr><td>frontend/src/pages</td><td>Login, Register, ForgotPassword, Today (tela principal), Profile</td></tr>
+    <tr><td>frontend/src/components</td><td>Modais e painéis por aba (finance/, goals/, notes/, study/)</td></tr>
+    <tr><td>frontend/src/*.js</td><td>Cliente da API (api.js), helpers, sons, fogos, emojis, features.js, useDragReorder.js (arrastar para reordenar)</td></tr>
+    <tr><td>frontend/src/styles, frontend/public</td><td>CSS por área com tema claro/escuro; imagens de avatar</td></tr>
+    <tr><td>backend/.../data, desktop</td><td>Exportar/importar os dados do usuário em .json; ciclo de vida do servidor no programa desktop</td></tr>
+    <tr><td>desktop/electron, desktop/build.sh</td><td>Janela Electron (main.js, preload.js, updater.js, loading.html) e script que gera o instalador</td></tr>
+    <tr><td>.github/workflows</td><td>deploy.yml (imagem Docker a cada push na main) e desktop.yml (instaladores a cada tag v*)</td></tr>
+    <tr><td>docs/</td><td>Este relatório: Objetividade-Documentacao.html (fonte) e o PDF gerado a partir dele</td></tr>
+</table>
+
+<h3>Funcionalidades e API</h3>
+<p class="lead">Todas as rotas ficam sob /api; só as de autenticação marcadas como públicas dispensam login.</p>
+<table>
+    <tr><th style="width:18%">Módulo</th><th style="width:24%">Base</th><th>O que tem</th></tr>
+    <tr><td>Autenticação</td><td>/api/auth</td><td>Públicas: GET /csrf, POST /login, /register, /register/verify, /register/resend,
+        /password/forgot, /password/reset. Logadas: GET /me, PUT /profile, /avatar, /avatar/upload (foto própria), /email,
+        /password, POST /logout, DELETE /avatars/{avatar}. Senha: mínimo 8 caracteres, máximo 72 bytes (limite do BCrypt)</td></tr>
+    <tr><td>Tarefas e tags</td><td>/api/tasks, /api/tags</td><td>Recorrências ONCE, DAILY, WEEKDAYS, WEEKENDS, CUSTOM, WEEKLY,
+        MONTHLY, YEARLY, com início/fim, horário e urgente. Conclusão registrada por dia (tarefa e subtarefa), então há
+        histórico. GET /today, /day, CRUD, POST|DELETE /{id}/complete, subtarefas, PATCH de tag e emoji, PUT /reorder.
+        Tags: CRUD com 13 cores fixas</td></tr>
+    <tr><td>Finanças</td><td>/api/finance</td><td>Valores em centavos (amountCents). transactions (com parcelamento e PUT
+        /{id}/paid), categories e recurring (lançamentos mensais com pagamento por mês)</td></tr>
+    <tr><td>Estudos</td><td>/api/study</td><td>/subjects (CRUD, emoji e cor) e /sessions (duração em segundos); Pomodoro no frontend</td></tr>
+    <tr><td>Metas</td><td>/api/goals</td><td>Meta com prazo, emoji e etapas; PATCH /{id}/achieved e /steps/{stepId}</td></tr>
+    <tr><td>Ideias</td><td>/api/notes</td><td>CRUD com título, descrição, emoji e data; PATCH /{id}/emoji, PUT /reorder e
+        PATCH /{id}/done (<code>{"done": true|false}</code>), que grava a data em que a ideia foi colocada em prática
+        (done_on). A lista vem com as pendentes primeiro; cada grupo tem sua própria ordem</td></tr>
+    <tr><td>Perfil</td><td>/api/profile/stats</td><td>Consolida tarefas (planejadas × feitas), finanças, estudos, metas e
+        ideias (total, criadas e colocadas em prática no período, próximas datas das ainda pendentes)</td></tr>
+</table>
+<p>Login: 5 tentativas erradas bloqueiam por 15 minutos.</p>
+
+<h2>2. Modelo de dados</h2>
+<p class="lead">Toda entidade de domínio tem user_id (ManyToOne, LAZY), então cada usuário só vê os próprios dados.
+Subtarefas, conclusões, etapas e pagamentos pendem da entidade-mãe com remoção em cascata. Cadastro pendente e redefinição
+de senha ficam à parte, identificados pelo e-mail e com o código salvo como hash. As tabelas são geradas pelo Hibernate
+(ddl-auto=update: colunas novas, como notes.done_on, são criadas sozinhas quando o app sobe); as de sessão, pelo Spring
+Session.</p>
+<p>O arquivo de Salvar informações (.json) inclui o doneOn das ideias. Arquivos salvos antes dessa mudança continuam
+sendo importados normalmente (as ideias entram como pendentes).</p>
+
+<h2>3. Rodar localmente</h2>
+<p class="lead">Requisitos: Java 25 e Node 24 (ou compatível com Vite 8); o Maven vem pelo mvnw.</p>
+<ol>
+    <li>Backend (porta 8080): <code>cd backend &amp;&amp; ./mvnw spring-boot:run</code>. O H2 é criado em ./data/ e o schema se atualiza sozinho (ddl-auto=update).</li>
+    <li>Frontend (porta 5173): <code>cd frontend &amp;&amp; npm install &amp;&amp; npm run dev</code>. O Vite repassa /api ao backend.</li>
+    <li>Acesse http://localhost:5173. Para testar pelo IP da rede sem HTTPS, rode o backend com COOKIE_SECURE=false.</li>
+</ol>
+<p>Scripts do frontend: npm run dev, build, lint, preview.</p>
+
+<h3>Variáveis de ambiente</h3>
+<table>
+    <tr><th>Variável</th><th>Padrão</th><th>Para que serve</th></tr>
+    <tr><td>COOKIE_SECURE</td><td>true</td><td>Cookie de sessão só por HTTPS</td></tr>
+    <tr><td>MAIL_HOST</td><td>vazio</td><td>SMTP; vazio = códigos só aparecem no log</td></tr>
+    <tr><td>MAIL_PORT</td><td>587</td><td>Porta SMTP (STARTTLS)</td></tr>
+    <tr><td>MAIL_USERNAME / MAIL_PASSWORD</td><td>vazio</td><td>Credenciais SMTP</td></tr>
+    <tr><td>MAIL_FROM</td><td>MAIL_USERNAME</td><td>Remetente</td></tr>
+    <tr><td>EMAIL_VERIFICATION</td><td>true</td><td>Exige código por e-mail no cadastro (false = conta criada direto; desligue também EMAIL_FEATURES no frontend)</td></tr>
+    <tr><td>BACKUP_DIR</td><td>./backups</td><td>Pasta dos backups feitos pelo app</td></tr>
+    <tr><td>BACKUP_KEEP</td><td>14</td><td>Quantos backups manter</td></tr>
+    <tr><td>BACKUP_CRON</td><td>0 0 3 * * *</td><td>Horário do backup do app (diário, 3h)</td></tr>
+</table>
+<p>Para e-mail real em desenvolvimento, crie backend/mail.local.properties (ignorado pelo git; também lido na raiz, pois o
+IntelliJ roda de lá). Os e-mails saem de objetividade.dev@gmail.com, autenticado por senha de app do Google.</p>
+
+<h2>4. Programa desktop</h2>
+<p class="lead">O Objetividade também roda como programa instalado no Windows 10/11 e no Linux (Ubuntu/Debian),
+totalmente offline: não precisa de servidor, navegador nem conta na nuvem. A versão publicada é a 1.0.4.</p>
+<table>
+    <tr><th>Sistema</th><th>Download</th><th>Instalação</th></tr>
+    <tr><td>Windows</td><td>Objetividade-windows.exe</td><td>Abrir o .exe e seguir o instalador; no aviso do SmartScreen, Mais informações → Executar assim mesmo</td></tr>
+    <tr><td>Linux</td><td>Objetividade-linux.deb</td><td><code>sudo apt install ./Objetividade-linux.deb</code></td></tr>
+</table>
+<p>Os links apontam sempre para a release mais nova, porque os arquivos não levam a versão no nome. Todas as versões ficam em Releases.</p>
+
+<h3>Como funciona</h3>
+<ul>
+    <li>A janela Electron abre com uma tela de carregamento.</li>
+    <li>Ela inicia o backend com o Java embutido (gerado por jlink), perfil desktop, em 127.0.0.1:47821, com -Xmx512m.</li>
+    <li>Quando /api/auth/csrf responde 200, a janela carrega o app (até 2 minutos de espera).</li>
+    <li>Ao fechar, a janela manda stop pela entrada padrão e o servidor encerra fechando o banco direito (DesktopLifecycle);
+        se ele não sair em 10 s, é forçado. Se a janela morrer, o servidor também se encerra.</li>
+    <li>Dados locais: banco H2, backups (7 mantidos) e log em %APPDATA%\Objetividade\dados (Windows) ou
+        ~/.config/Objetividade/dados (Linux). Atualizar ou reinstalar mantém os dados.</li>
+    <li>Sem e-mail: o cadastro cria a conta direto, sem código, e não existe "Esqueceu a senha?" (EMAIL_FEATURES desligado
+        quando window.objetividadeDesktop existe).</li>
+    <li>Uma instância só: abrir de novo traz a janela já aberta para a frente. Se a porta 47821 estiver ocupada, o programa avisa e fecha.</li>
+    <li>Links externos abrem no navegador do sistema; "Salvar informações" grava o .json direto na pasta Downloads.</li>
+</ul>
+
+<h3>Atualização</h3>
+<p class="lead">No topo do programa e no menu do usuário, Verificar atualização consulta a release mais nova no GitHub
+(arquivos latest*.yml), baixa e instala a versão nova, e o programa reinicia sozinho. É a única função que usa a internet,
+e só quando clicada: nada é verificado ou baixado automaticamente. O log fica em atualizacao.log, na pasta do usuário do
+programa. Também dá para baixar o instalador novo e instalar por cima.</p>
+
+<h3>Publicar uma versão</h3>
+<ol>
+    <li>Escolher o número: a versão do instalador vem da tag (o build passa extraMetadata.version); o
+        desktop/electron/package.json só serve de referência. A última tag publicada é v1.0.4.</li>
+    <li>Criar e enviar a tag: <code>git tag v1.0.5 &amp;&amp; git push origin v1.0.5</code>.</li>
+    <li>O workflow Executável desktop (desktop.yml) roda em Ubuntu e Windows, executa desktop/build.sh e anexa .exe, .deb,
+        latest*.yml e .blockmap na release da tag.</li>
+    <li>Os links de download e o Verificar atualização passam a entregar essa versão.</li>
+</ol>
+<p>Para gerar o instalador à mão, no próprio sistema de destino, com JDK 25 e Node 24 (no Windows, pelo Git Bash):
+<code>desktop/build.sh 1.0.5</code>. A saída fica em desktop/dist/.</p>
+
+<h2>5. Infraestrutura na AWS</h2>
+<p>Uma única instância EC2 pequena concentra aplicação, proxy e banco.</p>
+<table>
+    <tr><th>Item</th><th>Valor</th></tr>
+    <tr><td>Instância</td><td>objetividade-server (i-0ea75d2c46ce267bc)</td></tr>
+    <tr><td>Sistema</td><td>Ubuntu 26.04.1 LTS, kernel 7.0 (aws)</td></tr>
+    <tr><td>Recursos</td><td>1,9 GB de RAM, 2 GB de swap, disco de 18 GB (cerca de 41% em uso)</td></tr>
+    <tr><td>Região</td><td>Ohio (us-east-2)</td></tr>
+    <tr><td>IP público</td><td>18.190.247.164 (IP elástico: não muda se a instância for parada e ligada)</td></tr>
+    <tr><td>Usuário</td><td>ubuntu</td></tr>
+    <tr><td>Grupo de segurança</td><td>launch-wizard-1 (sg-0161ac5bf834caa53)</td></tr>
+</table>
+
+<h3>Firewall (portas de entrada)</h3>
+<table>
+    <tr><th>Porta</th><th>Origem</th><th>Uso</th></tr>
+    <tr><td>80 (HTTP)</td><td>0.0.0.0/0</td><td>Redireciona para o HTTPS e atende a renovação do certificado</td></tr>
+    <tr><td>443 (HTTPS)</td><td>0.0.0.0/0</td><td>O site em HTTPS</td></tr>
+    <tr><td>22 (SSH)</td><td>45.233.45.86/32</td><td>Acesso do PC de casa</td></tr>
+    <tr><td>22 (SSH)</td><td>3.16.146.0/29</td><td>EC2 Instance Connect (acesso pelo console da AWS)</td></tr>
+</table>
+
+<h3>Acesso</h3>
+<ul>
+    <li>SSH só com a chave do par objetividade-aws.pem, sem senha, que é a única chave autorizada. A chave fica em
+        ~/Downloads/objetividade-aws.pem e precisa de permissão 400 (<code>chmod 400</code>):
+        <pre>ssh -i ~/Downloads/objetividade-aws.pem ubuntu@objetividade.dev</pre>
+        (ou <code>ubuntu@18.190.247.164</code>). Para sair, <code>exit</code>.</li>
+    <li>Plano B: o botão Conectar do console da AWS (EC2 Instance Connect), que depende do login na conta.</li>
+    <li>Se o IP de casa mudar, a regra do SSH direto deixa de valer e o acesso passa a ser só pelo plano B, até a regra ser atualizada.</li>
+</ul>
+
+<h2>6. Domínio e HTTPS</h2>
+<p class="lead">O site responde em https://objetividade.dev (e em www.objetividade.dev), com certificado gratuito do Let's
+Encrypt, renovado sozinho.</p>
+<table>
+    <tr><th>Item</th><th>Estado</th></tr>
+    <tr><td>Domínio</td><td>objetividade.dev, registrado na Hostinger, que também guarda o DNS</td></tr>
+    <tr><td>DNS</td><td>registro A de @ para 18.190.247.164 e CNAME de www para objetividade.dev (TTL 300)</td></tr>
+    <tr><td>Certificado</td><td>emitido pelo certbot com o plugin do nginx; vence em 15/02/2027</td></tr>
+    <tr><td>Renovação</td><td>automática, por um agendador do sistema; teste com <code>sudo certbot renew --dry-run</code></td></tr>
+    <tr><td>nginx</td><td>server_name objetividade.dev www.objetividade.dev; a porta 80 redireciona para o HTTPS</td></tr>
+</table>
+<p>O .dev exige HTTPS nos navegadores. A renovação usa a porta 80, então ela não pode ser fechada no firewall. Para mudar
+de servidor, troque o IP do registro A na Hostinger e emita o certificado de novo no servidor novo.</p>
+<p>Caminho de uma visita:</p>
+<ol>
+    <li>O DNS aponta objetividade.dev para o IP elástico.</li>
+    <li>O firewall libera as portas 80 e 443.</li>
+    <li>O nginx faz o HTTPS e repassa tudo ao container em 127.0.0.1:8080, mantendo host e protocolo.</li>
+    <li>O container (Spring Boot) responde API e front; a porta 8080 só aceita conexões do próprio servidor.</li>
+</ol>
+
+<h2>7. Deploy e atualização</h2>
+<p class="lead">O servidor nunca compila: só baixa a imagem pronta. O Dockerfile tem três estágios (build do React com
+Node 24, build do JAR com o front em static/ com Temurin 25 JDK, e imagem final só com JRE na porta 8080).</p>
+
+<h3>Fluxo completo de uma mudança</h3>
+<p>Do código no PC até o site e o programa desktop atualizados:</p>
+<table>
+    <tr><th style="width:6%">#</th><th style="width:24%">Etapa</th><th>O que acontece</th><th style="width:16%">Quem faz</th></tr>
+    <tr><td>1</td><td>Commit e push</td><td><code>git add -A &amp;&amp; git commit -m "..." &amp;&amp; git push origin main</code></td><td>Você, no PC</td></tr>
+    <tr><td>2</td><td>Imagem Docker</td><td>O workflow .github/workflows/deploy.yml ("Publicar imagem") compila e publica
+        ghcr.io/jeffdevcoder/springboot-react-objetividade com as tags latest e o SHA do commit (2 a 4 minutos). O
+        andamento aparece na aba Actions do GitHub.</td><td>GitHub Actions</td></tr>
+    <tr><td>3</td><td>Servidor percebe</td><td>A cada 2 minutos, o update.sh (cron) roda <code>docker compose pull</code>.</td><td>Servidor (cron)</td></tr>
+    <tr><td>4</td><td>Troca do container</td><td>Se a imagem latest mudou, roda <code>docker compose up -d</code> e troca o
+        container. O site fica fora do ar cerca de 15 segundos; colunas novas no banco são criadas ao subir
+        (ddl-auto=update). Registro em ~/objetividade/update.log.</td><td>Servidor (cron)</td></tr>
+    <tr><td>5</td><td>Programa desktop (opcional)</td><td>Só quando quiser lançar uma versão do programa:
+        <code>git tag v1.0.5 &amp;&amp; git push origin v1.0.5</code>. O workflow desktop.yml gera os instaladores e a
+        release; quem tem o programa atualiza em Verificar atualização.</td><td>Você + GitHub Actions</td></tr>
+</table>
+<p>Ou seja, para o site basta o push: em até cerca de 6 minutos (2 a 4 do workflow + até 2 do cron) a versão nova está no
+ar, sem precisar entrar no servidor. Se o workflow falhar, a imagem nova não sai e o servidor continua na versão anterior.</p>
+
+<p><strong>Por que o servidor puxa, e não o GitHub empurra?</strong> Um deploy feito pelo GitHub Actions entrando por SSH
+exigiria liberar a porta 22 para os IPs do GitHub e guardar a chave .pem nos secrets do repositório. Com o cron, o
+servidor só faz conexões de saída para o ghcr.io e a porta 22 continua restrita ao PC de casa e ao Instance Connect.</p>
+
+<div class="note">
+    <strong>Não recriar o container com docker run</strong>
+    O container é gerenciado pelo Docker Compose (~/objetividade/docker-compose.yml). Criá-lo à mão com
+    <code>docker stop</code> / <code>docker rm</code> / <code>docker run</code> deixa um container fora do Compose: o
+    update.sh deixa de conseguir trocá-lo e o site para de se atualizar sozinho. Para atualizar na mão, use sempre o
+    Compose (abaixo).
+</div>
+
+<h3>Atualizar na mão (sem esperar o cron)</h3>
+<pre>cd ~/objetividade &amp;&amp; docker compose pull &amp;&amp; docker compose up -d</pre>
+
+<h3>Conferir se a atualização automática está funcionando</h3>
+<pre>crontab -l                               # deve listar update.sh (a cada 2 min) e backup.sh
+tail -20 ~/objetividade/update.log        # últimas rodadas e trocas de imagem
+cd ~/objetividade &amp;&amp; docker compose ps   # o container deve aparecer aqui
+docker inspect --format '{{.Image}}' $(docker compose ps -q app)   # imagem em uso</pre>
+<p>Se o container estiver no ar mas <code>docker compose ps</code> não o listar, ele foi criado à mão. Para devolvê-lo ao
+Compose (o banco não é afetado, porque fica no volume):</p>
+<pre>docker stop objetividade &amp;&amp; docker rm objetividade
+cd ~/objetividade &amp;&amp; docker compose up -d</pre>
+
+<h3>Componentes no servidor</h3>
+<table>
+    <tr><th>Peça</th><th>Onde</th><th>O que faz</th></tr>
+    <tr><td>nginx 1.28</td><td>/etc/nginx/sites-enabled/</td><td>Recebe 80 (redireciona) e 443 (HTTPS) e repassa ao container em 127.0.0.1:8080</td></tr>
+    <tr><td>certbot</td><td>/etc/letsencrypt/</td><td>Emite e renova o certificado dos dois nomes</td></tr>
+    <tr><td>Docker e Compose</td><td>docker.io, docker-compose-v2</td><td>Rodam o container</td></tr>
+    <tr><td>Container objetividade</td><td>imagem ...:latest</td><td>Spring Boot (Java 25) que também entrega o front; unless-stopped</td></tr>
+    <tr><td>docker-compose.yml</td><td>~/objetividade/</td><td>Imagem, porta local 8080, usuário 1000, fuso America/Sao_Paulo, limite de 1100 MB, COOKIE_SECURE=true e volume do banco</td></tr>
+    <tr><td>update.sh + cron</td><td>~/objetividade/</td><td>Atualiza a cada 2 minutos (acima)</td></tr>
+    <tr><td>backup.sh + cron</td><td>~/objetividade/</td><td>Copia o banco todo dia às 03:00 UTC (00:00 em Brasília)</td></tr>
+    <tr><td>Volume de dados</td><td>~/objetividade-data/</td><td>Arquivo do banco, fora do container</td></tr>
+    <tr><td>Swap</td><td>/swapfile</td><td>2 GB, para o Java não ser encerrado por falta de memória</td></tr>
+</table>
+<p class="muted">Sobras da fase anterior, sem uso: objetividade.service (parado), ~/deploy.sh, /var/www/objetividade e o
+clone ~/springboot-react-objetividade.</p>
+
+<h3>Voltar uma versão</h3>
+<p>Cada imagem tem a tag latest e o hash do commit. No servidor:</p>
+<pre>cd ~/objetividade &amp;&amp; TAG=&lt;hash-do-commit&gt; docker compose up -d</pre>
+<p>O cron volta para a latest na rodada seguinte. Para segurar a versão antiga, comente a linha do update.sh em
+<code>crontab -e</code>.</p>
+
+<div class="note">
+    <strong>A confirmar: credenciais de e-mail</strong>
+    Uma documentação anterior descrevia o container criado à mão com <code>docker run --env-file
+    /opt/objetividade/mail.env</code> (dono ubuntu, permissão 600) para as variáveis MAIL_*, sem atualização automática; o
+    relatório da cloud descreve o Docker Compose com cron. Confirme se o docker-compose.yml já lê esse arquivo:
+    <pre>grep -n -A2 env_file ~/objetividade/docker-compose.yml</pre>
+    Se não aparecer nada, acrescente ao serviço <code>env_file: /opt/objetividade/mail.env</code> e
+    <code>BACKUP_DIR=/data/backups</code> em environment, e rode <code>docker compose up -d</code>. Sem as variáveis
+    MAIL_*, o cadastro e o "Esqueceu a senha?" não enviam e-mail.
+</div>
+
+<h2>8. Dados e backups</h2>
+<p>O banco é um único arquivo H2 no servidor, fora do container, com cópia diária e retenção das 14 mais recentes.</p>
+<ul>
+    <li>Arquivo: ~/objetividade-data/checklist.mv.db (no container, /data/checklist). Guarda os dados e as sessões de
+        login, por isso um deploy não desloga ninguém.</li>
+    <li>Rotina do servidor: backup.sh roda às 03:00 UTC. Para o container, copia o arquivo para
+        ~/backups/checklist-AAAA-MM-DD-HHMM.mv.db e religa o container, mesmo se a cópia falhar. O site fica fora do ar
+        por alguns segundos.</li>
+    <li>Trava: backup e atualização usam a mesma trava (flock) e nunca mexem no container ao mesmo tempo.</li>
+    <li>Log: ~/objetividade/backup.log.</li>
+    <li>Backup do app: o DatabaseBackup também gera um .zip diário às 3h em BACKUP_DIR (/data/backups em produção), mantendo 14.</li>
+    <li>Cópias manuais: a de 15/11 às 15:46 e a feita antes da migração para Docker (checklist-antes-docker-...) entram no
+        padrão da limpeza automática; renomeie as que quiser manter para MANTER-...mv.db.</li>
+    <li>Limite: as cópias ficam no mesmo disco da instância. Se ela for apagada, banco e cópias somem juntos.</li>
+</ul>
+<p>Baixar as cópias para o PC (rodar no PC):</p>
+<pre>scp -i ~/Downloads/objetividade-aws.pem 'ubuntu@18.190.247.164:~/backups/checklist-*.mv.db' ~/backups-objetividade/</pre>
+<p>Restaurar uma cópia (no servidor):</p>
+<pre>cd ~/objetividade &amp;&amp; docker compose stop app
+cp ~/backups/checklist-AAAA-MM-DD-HHMM.mv.db ~/objetividade-data/checklist.mv.db
+docker compose start app</pre>
+
+<h2>9. Custos e créditos da AWS</h2>
+<p>A conta está no plano pago desde 17/11/2026 e o servidor é coberto pelos créditos; a cobrança no cartão só começa
+quando eles acabarem ou vencerem.</p>
+<table>
+    <tr><th>Item</th><th>Valor</th></tr>
+    <tr><td>Créditos restantes</td><td>US$ 71,90 em 17/11/2026</td></tr>
+    <tr><td>Gasto mensal (jul a out/2026)</td><td>cerca de US$ 11 a 12, em EC2 - Compute, Virtual Private Cloud e EC2 - Other</td></tr>
+    <tr><td>Novembro/2026</td><td>US$ 13,78 até o dia 17, com previsão de US$ 19,02; o aumento coincide com outra instância, encerrada em 17/11</td></tr>
+    <tr><td>Duração estimada</td><td>cerca de 6 meses (por volta de maio de 2027), a US$ 12 por mês</td></tr>
+    <tr><td>Validade dos créditos</td><td>12 meses desde a abertura da conta, segundo os termos do AWS Free Tier; confirmar a data na página Credits</td></tr>
+</table>
+<p>A mudança do plano gratuito para o pago tirou o prazo de 15/12/2026: a conta não fecha mais nessa data. Quando os
+créditos acabarem, as opções são pagar na AWS ou mudar de hospedagem. O app roda em Docker, então a mudança leva o
+docker-compose.yml, a pasta ~/objetividade-data e a configuração do nginx, e só o IP do registro A muda.</p>
+
+<h2>10. Segurança e acessos</h2>
+<table>
+    <tr><th>Ponto</th><th>Estado atual</th></tr>
+    <tr><td>SSH</td><td>Só a chave objetividade-aws.pem (sem senha), pelo IP de casa ou pelo EC2 Instance Connect</td></tr>
+    <tr><td>Firewall</td><td>80 e 443 abertos ao mundo; 22 restrito; a porta 8080 do container só aceita conexões locais (127.0.0.1)</td></tr>
+    <tr><td>Tráfego</td><td>HTTPS (Let's Encrypt), com o HTTP redirecionando; cookies Secure com COOKIE_SECURE=true</td></tr>
+    <tr><td>Sessões</td><td>Guardadas no banco, duram 365 dias; cookie HTTP-only e SameSite Strict</td></tr>
+    <tr><td>Deploy</td><td>O servidor busca a imagem (pull); o GitHub não tem acesso SSH ao servidor</td></tr>
+    <tr><td>Repositório</td><td>Público; o histórico guarda versões antigas do banco (decisão registrada: risco aceito pelo dono)</td></tr>
+    <tr><td>Imagem</td><td>Publicada no GitHub Container Registry, sem dados dentro (o banco fica no volume)</td></tr>
+    <tr><td>Credenciais de e-mail</td><td>Senha de app do Google, fora do repositório, em variáveis de ambiente no servidor</td></tr>
+</table>
+
+<h2>11. Operação do dia a dia</h2>
+<p>Tudo é feito por SSH, a partir de ~/objetividade, e o container só deve ser recriado pelo Compose.</p>
+<table>
+    <tr><th style="width:34%">Para</th><th>Comando</th></tr>
+    <tr><td>Ver se está rodando</td><td><code>docker ps</code></td></tr>
+    <tr><td>Logs do app</td><td><code>cd ~/objetividade &amp;&amp; docker compose logs -f --tail 100</code></td></tr>
+    <tr><td>Logs da atualização e do backup</td><td><code>cat ~/objetividade/update.log</code> · <code>cat ~/objetividade/backup.log</code></td></tr>
+    <tr><td>Atualizar agora</td><td><code>cd ~/objetividade &amp;&amp; docker compose pull &amp;&amp; docker compose up -d</code></td></tr>
+    <tr><td>Reiniciar</td><td><code>cd ~/objetividade &amp;&amp; docker compose restart app</code></td></tr>
+    <tr><td>Esperar o app subir</td><td><code>until curl -s -o /dev/null http://127.0.0.1:8080/api/auth/csrf; do sleep 2; done; echo "no ar"</code></td></tr>
+    <tr><td>Backup na hora</td><td><code>~/objetividade/backup.sh</code></td></tr>
+    <tr><td>Ver agendamentos</td><td><code>crontab -l</code></td></tr>
+    <tr><td>Certificado</td><td><code>sudo certbot certificates</code> · <code>sudo certbot renew --dry-run</code></td></tr>
+</table>
+<p>Se o container for parado ou removido na mão (docker stop ou docker rm), o site fica fora do ar até o próximo
+<code>docker compose up -d</code>. O banco não é afetado, porque fica no volume.</p>
+
+<h2>12. Problemas conhecidos</h2>
+<p>Oito situações já aconteceram ou podem acontecer neste servidor; cada uma tem causa e solução definidas.</p>
+<table>
+    <tr><th style="width:28%">Sintoma</th><th style="width:30%">Causa</th><th>Solução</th></tr>
+    <tr><td>Erro 502 por alguns segundos depois de um deploy ou reinício</td><td>O app leva cerca de 13 s para subir</td><td>Esperar; o comando de espera está em Operação do dia a dia</td></tr>
+    <tr><td>Login "funciona", mas tudo volta 401</td><td>Cookie com Secure em site HTTP é descartado pelo navegador</td><td>COOKIE_SECURE=true (já no compose, desde o HTTPS). Por HTTP o login não funciona: acesse sempre por https://objetividade.dev</td></tr>
+    <tr><td>Erro 500 ao salvar, com Check constraint invalid ou database has been closed</td><td>Regra do banco criada com o app em execução ficou presa a uma conexão antiga</td><td>Reiniciar o app (duas vezes depois de mudar tabelas); spring.datasource.hikari.max-lifetime=0 é um reforço ainda não testado</td></tr>
+    <tr><td>permission denied ao usar docker</td><td>Usuário fora do grupo docker</td><td><code>sudo usermod -aG docker ubuntu</code> e reconectar o SSH</td></tr>
+    <tr><td>Site fora do ar depois de docker stop ou docker rm</td><td>O container foi removido</td><td><code>cd ~/objetividade &amp;&amp; docker compose up -d</code></td></tr>
+    <tr><td>Push feito, mas o site não muda</td><td>Workflow falhou, ou o container foi recriado com docker run e saiu do Compose</td><td>Ver a aba Actions; depois seguir "Conferir se a atualização automática está funcionando" (seção 7)</td></tr>
+    <tr><td>Permission denied (publickey) no SSH</td><td>authorized_keys regravado, .pem de outro par de chaves ou .pem com permissão aberta</td><td><code>chmod 400</code> no .pem; se continuar, entrar pelo EC2 Instance Connect e acrescentar a chave pública (<code>ssh-keygen -y -f arquivo.pem</code>)</td></tr>
+    <tr><td>Botão Conectar do console falha</td><td>Porta 22 restrita ao IP de casa</td><td>Regra 3.16.146.0/29 no grupo de segurança (já criada)</td></tr>
+</table>
+
+</body>
+</html>
