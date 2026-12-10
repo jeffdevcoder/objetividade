@@ -27,7 +27,7 @@ public record ProfileStatsView(
 
     public record Subject(String name, String emoji, String color, long seconds) {}
 
-    public record Notes(int total, int created, List<NoteItem> upcoming) {}
+    public record Notes(int total, int created, int done, int doneInPeriod, List<NoteItem> upcoming) {}
 
     public record NoteItem(Long id, String title, String emoji, LocalDate date) {}
 

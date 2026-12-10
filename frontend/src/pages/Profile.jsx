@@ -488,7 +488,14 @@ function NotesCard({ data, noun }) {
             <div className="profile-stats-row">
                 <Stat value={data.total} label="No total" />
                 <Stat value={data.created} label={`Criadas ${noun}`} />
+                <Stat value={data.done} label="Colocadas em prática" tone="positive" />
             </div>
+
+            {data.doneInPeriod > 0 && (
+                <p className="profile-highlight">
+                    🎉 {plural(data.doneInPeriod, 'ideia colocada em prática', 'ideias colocadas em prática')} {noun}!
+                </p>
+            )}
 
             <h4 className="profile-subtitle">Próximas datas</h4>
             {data.upcoming.length === 0 ? (

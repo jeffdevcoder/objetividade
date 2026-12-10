@@ -160,6 +160,14 @@ public class ProfileStatsService {
                 .filter(d -> !d.isBefore(from) && !d.isAfter(to))
                 .count();
 
+        int done = 0, doneInPeriod = 0;
+        for (Note n : all) {
+            LocalDate d = n.getDoneOn();
+            if (d == null) continue;
+            done++;
+            if (!d.isBefore(from) && !d.isAfter(to)) doneInPeriod++;
+        }
+
         List<ProfileStatsView.NoteItem> upcoming = all.stream()
                 .filter(n -> n.getDoneOn() == null && n.getDate() != null && !n.getDate().isBefore(today))
                 .sorted(Comparator.comparing(Note::getDate))
@@ -167,7 +175,7 @@ public class ProfileStatsService {
                 .map(n -> new ProfileStatsView.NoteItem(n.getId(), n.getTitle(), n.getEmoji(), n.getDate()))
                 .toList();
 
-        return new ProfileStatsView.Notes(all.size(), created, upcoming);
+        return new ProfileStatsView.Notes(all.size(), created, done, doneInPeriod, upcoming);
     }
 
     private ProfileStatsView.Goals goals(User user, LocalDate from, LocalDate to, LocalDate today) {
