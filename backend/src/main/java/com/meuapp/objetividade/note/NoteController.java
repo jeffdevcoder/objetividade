@@ -40,6 +40,11 @@ public class NoteController {
         return service.update(principal.getName(), id, body);
     }
 
+    @PatchMapping("/{id}/done")
+    public NoteView setDone(@PathVariable Long id, @RequestBody NoteDoneRequest body, Principal principal) {
+        return service.setDone(principal.getName(), id, body.done());
+    }
+
     @PatchMapping("/{id}/emoji")
     public ResponseEntity<Void> setEmoji(@PathVariable Long id, @Valid @RequestBody NoteEmojiRequest body,
                                          Principal principal) {

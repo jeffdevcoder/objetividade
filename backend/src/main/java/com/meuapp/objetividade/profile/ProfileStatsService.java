@@ -161,7 +161,7 @@ public class ProfileStatsService {
                 .count();
 
         List<ProfileStatsView.NoteItem> upcoming = all.stream()
-                .filter(n -> n.getDate() != null && !n.getDate().isBefore(today))
+                .filter(n -> n.getDoneOn() == null && n.getDate() != null && !n.getDate().isBefore(today))
                 .sorted(Comparator.comparing(Note::getDate))
                 .limit(LIST_LIMIT)
                 .map(n -> new ProfileStatsView.NoteItem(n.getId(), n.getTitle(), n.getEmoji(), n.getDate()))

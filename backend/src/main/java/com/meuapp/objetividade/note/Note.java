@@ -29,6 +29,9 @@ public class Note {
     @Column(name = "due_date")
     private LocalDate date;
 
+    @Column(name = "done_on")
+    private LocalDate doneOn;
+
     @Column(nullable = false, columnDefinition = "integer default 0")
     private int position = 0;
 
@@ -46,6 +49,8 @@ public class Note {
     public void setEmoji(String emoji) { this.emoji = emoji; }
     public LocalDate getDate() { return date; }
     public void setDate(LocalDate date) { this.date = date; }
+    public LocalDate getDoneOn() { return doneOn; }
+    public void setDoneOn(LocalDate doneOn) { this.doneOn = doneOn; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
     public int getPosition() { return position; }

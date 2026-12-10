@@ -109,7 +109,7 @@ public class DataTransferService {
 
         List<NoteData> notes = list("select n from Note n where n.user = :u order by n.id", Note.class, user).stream()
                 .map(n -> new NoteData(n.getTitle(), n.getDescription(), n.getEmoji(), n.getDate(),
-                        n.getPosition(), n.getCreatedAt()))
+                        n.getDoneOn(), n.getPosition(), n.getCreatedAt()))
                 .toList();
 
         return new DataFile(DataFile.APP, DataFile.VERSION, LocalDateTime.now(),
@@ -315,6 +315,7 @@ public class DataTransferService {
             n.setDescription(d.description());
             n.setEmoji(d.emoji());
             n.setDate(d.date());
+            n.setDoneOn(d.doneOn());
             n.setPosition(d.position());
             if (d.createdAt() != null) n.setCreatedAt(d.createdAt());
             em.persist(n);

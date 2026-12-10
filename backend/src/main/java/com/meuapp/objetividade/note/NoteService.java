@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
 
@@ -14,7 +15,8 @@ import java.util.List;
 public class NoteService {
 
     private static final Comparator<Note> ORDER = Comparator
-            .comparingInt(Note::getPosition)
+            .comparing((Note n) -> n.getDoneOn() != null)
+            .thenComparingInt(Note::getPosition)
             .thenComparing(Note::getDate, Comparator.nullsLast(Comparator.naturalOrder()))
             .thenComparing(Note::getCreatedAt, Comparator.reverseOrder());
 
@@ -44,6 +46,16 @@ public class NoteService {
     public NoteView update(String email, Long id, NoteRequest req) {
         Note n = find(email, id);
         apply(n, req);
+        return NoteView.of(n);
+    }
+
+    @Transactional
+    public NoteView setDone(String email, Long id, boolean done) {
+        Note n = find(email, id);
+        if (done != (n.getDoneOn() != null)) {
+            n.setDoneOn(done ? LocalDate.now() : null);
+            n.setPosition(0);
+        }
         return NoteView.of(n);
     }
 

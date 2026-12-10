@@ -69,5 +69,5 @@ public record DataFile(
     public record StepData(String title, boolean done, int position) {}
 
     public record NoteData(String title, String description, String emoji, LocalDate date,
-                           int position, LocalDateTime createdAt) {}
+                           LocalDate doneOn, int position, LocalDateTime createdAt) {}
 }
